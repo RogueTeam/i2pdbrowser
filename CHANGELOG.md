@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0](https://github.com/RogueTeam/i2pdbrowser/compare/v1.2.0...v1.3.0) (2026-12-25)
+
+### Features
+
+* show the version and the donation addresses ([c17eb0e](https://github.com/RogueTeam/i2pdbrowser/commit/c17eb0ec3fade20335ed658b955fc7ed7661b372))
+
 ## [1.2.0](https://github.com/RogueTeam/i2pdbrowser/compare/v1.1.0...v1.2.0) (2026-12-25)
 
 ### Features
