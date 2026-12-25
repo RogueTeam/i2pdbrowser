@@ -43,7 +43,7 @@ jobs:
       run: |
         mkdir i2pdbrowser
         mv LICENSE linux/browser linux/i2pd linux/start-i2pd-browser.desktop i2pdbrowser
-        tar cJf "i2pdbrowser-$(cat VERSION)-linux-x86_64.tar.xz" i2pdbrowser
+        tar cJf "i2pdbrowser-$(node -p 'require("./package.json").version')-linux-x86_64.tar.xz" i2pdbrowser
 
     - name: Test
       run: scripts/smoke-test.py i2pdbrowser/browser/start-i2pd-browser --verbose
@@ -87,7 +87,7 @@ jobs:
         flatpak-builder --user --install --install-deps-from=flathub --disable-rofiles-fuse \
           --repo=repo flatpak/build flatpak/website.i2pd.i2pdbrowser.yml
         flatpak build-bundle --runtime-repo="$FLATHUB" repo \
-          "i2pdbrowser-$(cat VERSION)-linux-x86_64.flatpak" website.i2pd.i2pdbrowser stable
+          "i2pdbrowser-$(node -p 'require("./package.json").version')-linux-x86_64.flatpak" website.i2pd.i2pdbrowser stable
 
     - name: Test
       run: scripts/smoke-test.py flatpak run website.i2pd.i2pdbrowser
@@ -117,7 +117,7 @@ jobs:
         mkdir i2pdbrowser
         (cd macos && mv FirefoxESR.app data i2pd i2pdbrowser-portable session.sh ../i2pdbrowser)
         mv LICENSE i2pdbrowser
-        tar cJf "i2pdbrowser-$(cat VERSION)-macos.tar.xz" i2pdbrowser
+        tar cJf "i2pdbrowser-$(node -p 'require("./package.json").version')-macos.tar.xz" i2pdbrowser
 
     - name: Install Rosetta, i2pd is made for Intel Macs
       run: softwareupdate --install-rosetta --agree-to-license || true
@@ -150,7 +150,7 @@ jobs:
         mkdir i2pdbrowser
         (cd windows && mv Firefox i2pd StartI2PdBrowser.bat start.ps1 ../i2pdbrowser)
         mv LICENSE i2pdbrowser
-        tar czf "i2pdbrowser-$(cat VERSION)-windows-x86_64.tar.gz" i2pdbrowser
+        tar czf "i2pdbrowser-$(node -p 'require("./package.json").version')-windows-x86_64.tar.gz" i2pdbrowser
 
     - name: Test
       shell: cmd
@@ -186,7 +186,10 @@ jobs:
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ github.ref_name }}
       run: |
-        notes="Firefox $(cat FIREFOX_VERSION), i2pd $(cat I2PD_VERSION)"
+        # What is new, without the headline
+        changes="$(awk '/^##+ \[?[0-9]/ { part++; next } part == 1' CHANGELOG.md || true)"
+        notes="Firefox $(cat FIREFOX_VERSION), i2pd $(cat I2PD_VERSION)
+        $changes"
         cd packages
         sha512sum i2pdbrowser-* > SHA512SUMS
         gh release view "$TAG" ||

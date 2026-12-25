@@ -34,8 +34,9 @@ modules:
       - install -Dm755 i2pdbrowser.sh /app/bin/i2pdbrowser
       - install -Dm644 -t /app/share/applications $FLATPAK_ID.desktop
       - install -Dm644 -t /app/share/icons/hicolor/256x256/apps $FLATPAK_ID.png
-      - sed -i "s|^</component>|  <releases><release version=\"$(cat VERSION)\"
-        date=\"$(date +%F)\"/></releases>\n&|" $FLATPAK_ID.metainfo.xml
+      - |
+        version=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json)
+        sed -i "s|^</component>|  <releases><release version=\"$version\" date=\"$(date +%F)\"/></releases>\n&|" $FLATPAK_ID.metainfo.xml
       - install -Dm644 -t /app/share/metainfo $FLATPAK_ID.metainfo.xml
       - mkdir /app/i2pdbrowser
       - mv browser i2pd /app/i2pdbrowser
@@ -47,4 +48,4 @@ modules:
         path: .
         skip: [build]
       - type: file
-        path: ../VERSION
+        path: ../package.json

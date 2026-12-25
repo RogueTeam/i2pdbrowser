@@ -61,7 +61,9 @@ jobs:
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git commit --message "Update $PART to $(cat "${PART^^}_VERSION")"
+        # "fix" leads to a new version, see commit.yml
+        git commit --message "fix($PART): update to $(cat "${PART^^}_VERSION")"
+        git pull --rebase # the version was raised for the other part, or somebody pushed
         git push
         # What a workflow pushes does not start other workflows by itself
         gh workflow run commit.yml

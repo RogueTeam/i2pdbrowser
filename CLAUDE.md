@@ -20,7 +20,7 @@ They come from the owner. Do not break them. If a task seems to need it, stop an
 6. **Everything is burned.** All state goes into the session folder, in the temporary directory or next to the program, and is deleted at the end, also after Ctrl-C. What a crash leaves is deleted at the next start. Only `Downloads` stays. Nothing else may be left on the computer.
 7. **Podman is optional.** If it works, i2pd runs in its container. If not, i2pd runs as a normal process, without asking anything. Never tell users to install Podman, not in the README either.
 8. **The same settings on every system.** See "Copies" below.
-9. **Versions live in files that contain nothing else:** `VERSION`, `FIREFOX_VERSION`, `I2PD_VERSION`. Scripts and workflows read them. Do not repeat a version anywhere.
+9. **Every version is in one place.** `FIREFOX_VERSION` and `I2PD_VERSION` contain nothing else. The version of the browser itself is in `package.json`, and only the workflow "Version" changes it. Scripts and workflows read these files. Do not repeat a version anywhere.
 10. **Two tabs at the start,** the start page and the i2pd console, and two buttons, "New Identity" and "i2pd console".
 
 ## How a session works
@@ -52,6 +52,8 @@ What may leave Firefox: `network.proxy.*` sends everything to i2pd, `network.dns
 | `linux/build/scripts/`, `macos/build/scripts/` | Start scripts |
 | `flatpak/` | Packs what was built in `linux/` |
 | `FONTS` | Checksum and address of the package that the fonts are taken from |
+| `package.json`, `package-lock.json` | The version of the browser and the tool that raises it. There is no other JavaScript package here. |
+| `CHANGELOG.md` | Written by that tool, appears with the first version |
 | `scripts/build-i2pd` | Builds a static i2pd for the Linux package. There is no such download. |
 | `scripts/smoke-test.py` | Starts a finished browser and checks it |
 | `scripts/update.py` | Moves i2pd or Firefox to the newest version |
@@ -109,10 +111,23 @@ Never say that something works if you have not run it. Say what you could not te
 
 ## Versions and releases
 
-* Pushing a new number in `VERSION` to `main` or `master` makes the tag and the release. Nobody creates tags by hand. Only raise it if a release is wanted.
-* `update.yml` runs once a day. It looks for a new i2pd and a new Firefox ESR, builds, runs the smoke test, commits, raises the last number in `VERSION` and starts the release.
-* `commit.yml` is the workflow "Tag". It keeps the file name of a workflow of the original project, so that the old one is replaced.
-* `release.yml` builds the packages for Linux, macOS, Windows and Flatpak, runs the smoke test on each and publishes the ones that passed, with `SHA512SUMS`.
+The commit messages decide what is released, as in [Conventional Commits](https://www.conventionalcommits.org). After every push to `main` or `master` the workflow "Version" looks at the commits since the last tag:
+
+| Message | Version |
+| --- | --- |
+| `fix: ...` or `fix(linux): ...` | 1.2.3 -> 1.2.4 |
+| `feat: ...` | 1.2.3 -> 1.3.0 |
+| `feat!: ...`, or `BREAKING CHANGE: ...` in the text below | 1.2.3 -> 2.0.0 |
+| anything else, like `docs: ...`, `ci: ...` or no prefix | nothing happens |
+
+Use `fix` and `feat` only for what reaches the users, because each of them builds and publishes four packages. What stands after the prefix ends up in the changelog and on the release page, so write it for them.
+
+* `commit.yml` is this workflow. It runs `npm run release` ([commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version), the maintained fork of standard-version), which changes `package.json` and `CHANGELOG.md`, commits both and creates the tag. Then it pushes and starts `release.yml` for the tag. If somebody pushes in the meantime, it fails without leaving anything, and the next run does the work.
+* Never change the version, the changelog or a tag by hand. To release without such a commit, start the workflow by hand and choose patch, minor or major.
+* The workflow pushes to the main branch. If that branch gets protected, GitHub Actions needs an exception.
+* `commit.yml` keeps the file name of a workflow of the original project, so that the old one is replaced. The tags of the original project have no `v` and are ignored.
+* `update.yml` runs once a day. It looks for a new i2pd and a new Firefox ESR, builds, runs the smoke test, commits it as `fix(i2pd): ...` or `fix(firefox): ...` and starts "Version".
+* `release.yml` builds the packages for Linux, macOS, Windows and Flatpak, runs the smoke test on each and publishes the ones that passed, with `SHA512SUMS` and the newest part of the changelog.
 * A push that a workflow makes does not start other workflows. That is why they call `gh workflow run`.
 
 ## Common tasks
@@ -155,7 +170,7 @@ Never say that something works if you have not run it. Say what you could not te
 
 ## Handing over work
 
-* If you can push, work on a branch and keep one change per commit.
+* If you can push, work on a branch and keep one change per commit, with a message as described under "Versions and releases".
 * If you can't, give the owner **one single `tar.gz`**, relative to the root of the repository, with only the files that are new or changed. The owner unpacks it in the root. A tar cannot delete anything, so name files to delete separately, as a `git rm` command. Unpack it into a fresh clone yourself before you hand it over, and compare.
 * The owner sends changes to the original project as separate issues and pull requests. For every change write a text for an issue: what the problem is, what the change does about it, what was tested and what was not. It has to sound like a person who ran into the problem: short, in the first person, without lists of features and without praise. Keep these texts out of the repository.
 

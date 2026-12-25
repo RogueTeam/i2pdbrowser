@@ -17,3 +17,6 @@
 # Preview of the documentation
 /docs/_site
 /docs/.jekyll-cache
+
+# The tool that raises the version
+/node_modules

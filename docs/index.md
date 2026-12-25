@@ -71,7 +71,7 @@ To check this, we opened the same page on two Linux setups with a different dist
 
 ## New versions
 
-A job looks for new versions of i2pd and Firefox every day. It builds the browser with them, starts it and checks that everything still works: the settings, the fonts, the hidden router, and that nothing is left after closing. If so, there is a new release for all systems.
+A job looks for new versions of i2pd and Firefox every day. It builds the browser with them, starts it and checks that everything still works: the settings, the fonts, the hidden router, and that nothing is left after closing. If so, there is a new release for all systems, with a list of what has changed.
 
 The browser does not update itself. Download the new version, and take your files from the folder `Downloads` of the old one.
 

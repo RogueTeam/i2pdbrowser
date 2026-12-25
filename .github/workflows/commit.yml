@@ -1,40 +1,84 @@
-name: Tag
+name: Version
 
-# Every new version in the file VERSION gets a tag, and every tag a release.
+# Raises the version if the commits since the last one bring something new to the users:
+#
+#   fix: ...    1.2.3 -> 1.2.4
+#   feat: ...   1.2.3 -> 1.3.0
+#   feat!: ...  1.2.3 -> 2.0.0
+#
+# All other commits are left for the next version. The new version goes into package.json,
+# its changes into CHANGELOG.md, and it gets a tag and a release. Started by hand, it can
+# also raise the version without such a commit.
 
 on:
   push:
     branches:
     - master
     - main
-    paths:
-    - VERSION
   workflow_dispatch:
+    inputs:
+      raise:
+        description: What to raise
+        type: choice
+        default: what the commits say
+        options:
+        - what the commits say
+        - patch
+        - minor
+        - major
 
 permissions:
   actions: write
   contents: write
 
+concurrency: version
+
 jobs:
-  tag:
-    name: Tag
+  version:
+    name: Version
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout
       uses: actions/checkout@v7
+      with:
+        ref: ${{ github.ref_name }}
+        fetch-depth: 0 # all commits and tags
 
-    - name: Create the tag and start its release
+    - name: Install the tool
+      run: npm ci --ignore-scripts
+
+    - name: Raise the version
+      id: version
+      env:
+        RAISE: ${{ inputs.raise }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        before="$(git rev-parse HEAD)"
+
+        # The first version is the one that is in package.json. After that the last tag counts.
+        if ! last="$(git describe --tags --match 'v[0-9]*' --abbrev=0)"; then
+          npm run release -- --first-release
+        else
+          npm version --no-git-tag-version --allow-same-version "$last"
+          case "$RAISE" in
+            patch | minor | major) npm run release -- --release-as "$RAISE" ;;
+            *) npm run release ;;
+          esac
+        fi
+
+        if [ "$(git rev-parse HEAD)" != "$before" ]; then
+          echo "tag=$(git describe --tags --exact-match)" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Push the tag and start its release
+      if: steps.version.outputs.tag
       env:
         GH_REPO: ${{ github.repository }}
         GH_TOKEN: ${{ github.token }}
+        TAG: ${{ steps.version.outputs.tag }}
       run: |
-        tag="v$(cat VERSION)"
-        if git ls-remote --exit-code --tags origin "refs/tags/$tag"; then
-          echo "$tag is there already"
-          exit
-        fi
-        git tag "$tag"
-        git push origin "$tag"
+        git push --atomic --follow-tags
         # What a workflow pushes does not start other workflows by itself
-        gh workflow run release.yml --ref "$tag"
+        gh workflow run release.yml --ref "$TAG"

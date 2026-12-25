@@ -9,8 +9,7 @@
     update.py i2pd     newest stable release
     update.py firefox  newest ESR
 
-This changes the version file of the part and increases the last number in VERSION, which
-leads to a new release. If there is no newer version, nothing changes.
+This changes the version file of the part. If there is no newer version, nothing changes.
 """
 
 import io
@@ -90,10 +89,6 @@ def main():
     file.write_text(f"{newest}\n")
     if part == "i2pd":
         update_certificates(newest)
-
-    file = ROOT / "VERSION"
-    *start, last = file.read_text().strip().split(".")
-    file.write_text(".".join([*start, str(int(last) + 1)]) + "\n")
 
 
 if __name__ == "__main__":
