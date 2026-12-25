@@ -260,6 +260,9 @@ start_firefox () {
     mkdir -p "$HOME/.config/ibus"
     ln -nsf "$user_home/.config/ibus/bus" "$HOME/.config/ibus"
 
+    # Only the fonts of the browser, not the ones of this computer
+    export FONTCONFIG_FILE="$PWD/fonts/fonts.conf"
+
     # The --class parameter was added to fix bug 11102.
     exec ./firefox --class "I2Pd Browser" "$@"
 }

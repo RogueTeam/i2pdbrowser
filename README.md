@@ -1,16 +1,35 @@
+<p align="center">
+  <img src="docs/mask.png" width="72" alt="">
+  <img src="docs/mask.png" width="72" alt="">
+  <img src="docs/mask.png" width="72" alt="">
+  <img src="docs/mask.png" width="72" alt="">
+  <img src="docs/mask.png" width="72" alt="">
+  <img src="docs/mask.png" width="72" alt="">
+  <img src="docs/mask.png" width="72" alt="">
+  <img src="docs/mask.png" width="72" alt="">
+  <br>
+  <b>One of these is you.</b>
+</p>
+
 # I2Pd Browser
 
-A fork of [PurpleI2P/i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser): Firefox ESR together with its own [i2pd](https://i2pd.website/) router. Start it and browse I2P, there is nothing to set up.
+Browse I2P, look like everybody else and leave nothing behind.
 
-## What this fork does
+I2Pd Browser is Firefox and an [i2pd](https://i2pd.website) router in one folder. Start it and you are on I2P, without installing or setting up anything. Close it, and everything it knew about you is deleted.
 
-* **Hide in the crowd.** It uses the settings of Tor Browser at its safest level. JavaScript is always off.
-* **Leave nothing behind.** Every start has a new I2P identity. When you close the browser, everything except your downloads is deleted. The *New Identity* button does the same and starts again.
-* **Keep to yourself.** i2pd runs hidden, on random ports, and carries no traffic for others. An i2pd that is already running on your computer is never touched.
-* **Use Podman if it is there.** Then i2pd runs in its official container. Otherwise it runs as a normal program.
-* **Stay up to date.** New versions of i2pd and Firefox are tested and released automatically.
+I2P hides where you are. But a site can also recognize you by your browser: by your fonts, your screen, your language, your settings. That is why this browser borrows its privacy settings from [Tor Browser](https://www.torproject.org) and [LibreWolf](https://librewolf.net), and gives everybody the same answers.
 
-The browser opens with well-known I2P sites and the console of i2pd.
+![The start page, with links to well-known I2P sites](docs/screenshot.png)
+
+## What it does
+
+* **Everybody wears the same mask.** Most settings are the ones of Tor Browser at its safest level, with some of LibreWolf on top. JavaScript is always off, and even the fonts are the same for everybody.
+* **Every start is the first one.** You get a new I2P identity and an empty profile. The *New Identity* button does the same at any time.
+* **The router keeps quiet.** It runs hidden, on random ports, and carries no traffic for others. If you already use i2pd, yours is left alone.
+* **Podman, if you have it.** Then i2pd runs in its official container and cannot see your files. Otherwise it runs as a normal program.
+* **It stays current.** New versions of Firefox and i2pd are tested and released automatically.
+
+The [documentation](docs/index.md) explains how all of this works, what a site sees of you, and what the browser cannot do.
 
 ## Download
 
@@ -26,3 +45,7 @@ i2pd starts from scratch every time, so the first page takes a minute or two.
 The browser does not update itself, get the new package for that. Files that you have saved are in the folder `Downloads` of the old one.
 
 To build it yourself, see the folders [linux](linux), [macos](macos), [windows](windows) and [flatpak](flatpak).
+
+---
+
+A fork of [PurpleI2P/i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser). Not connected with Mozilla, the Tor Project or LibreWolf.

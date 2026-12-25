@@ -111,6 +111,22 @@ echo OK!
 
 echo.
 if "%locale%"=="ru" (
+	echo Загрузка шрифтов
+) else (
+	echo Downloading fonts
+)
+REM The fonts of Tor Browser for Linux. Mullvad Browser has the same ones, and its package is on GitHub.
+for /f "tokens=2" %%u in (..\..\FONTS) do set url=%%u
+"%CURL%" -L -f -# -o fonts.tar.xz "%url%" %$X%
+%fail%
+call :CHECK fonts.tar.xz "%url%" SHA256 ..\..\FONTS
+7z x -so fonts.tar.xz | 7z e -si -ttar -y -o..\Firefox\App\Firefox\fonts mullvad-browser\Browser\fonts\* > nul
+%fail%
+del /Q fonts.tar.xz
+echo OK!
+
+echo.
+if "%locale%"=="ru" (
 	echo Копирование файлов настроек в папку Firefox
 ) else (
 	echo Copying Firefox settings
@@ -157,12 +173,16 @@ del /Q %file% SHA512SUMS
 echo OK!
 goto :eof
 
-REM CHECK file name: compare a file with the line for name in SHA512SUMS
+REM CHECK file name [algorithm list]: compare a file with the line for name in the list
 :CHECK
+set algorithm=SHA512
+set list=SHA512SUMS
+if not "%~3"=="" set algorithm=%~3
+if not "%~4"=="" set list=%~4
 set hash=
-for /f "delims=" %%h in ('certutil -hashfile "%~1" SHA512 ^| findstr /v ":"') do set hash=%%h
+for /f "delims=" %%h in ('certutil -hashfile "%~1" %algorithm% ^| findstr /v ":"') do set hash=%%h
 if not defined hash set hash=none
-findstr /l /c:"%hash: =%  %~2" /c:"%hash: =% *%~2" SHA512SUMS > nul
+findstr /l /c:"%hash: =%  %~2" /c:"%hash: =% *%~2" %list% > nul
 %fail%
 goto :eof
 

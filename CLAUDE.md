@@ -1,0 +1,168 @@
+# I2Pd Browser: notes for Claude
+
+Read this before you change anything. It explains how the project works, which rules the owner has set, and how to build, test, release and hand over. If you change how something works, change this file too.
+
+## What it is
+
+A fork of [PurpleI2P/i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser): one folder with an original Firefox ESR and its own i2pd router, for Linux, macOS, Windows and as a Flatpak. A start script runs both of them in a temporary folder and deletes it when the browser is closed.
+
+There is no compiled code here and no patched Firefox. Everything is settings, scripts (`sh`, `bash`, PowerShell, `cmd`, Python) and one JavaScript module.
+
+## Rules
+
+They come from the owner. Do not break them. If a task seems to need it, stop and ask.
+
+1. **JavaScript is always off.** `javascript.enabled` is locked, and there is no way for the user to turn it on.
+2. **All users look the same.** Take the settings of Tor Browser as they are, at its level "Safest". LibreWolf comes on top. Never add an option that would let one user look different from another.
+3. **The User-Agent says Windows for everybody.** Tor Browser stopped hiding the system there and got a lot of criticism for it. Do not follow it in this.
+4. **i2pd always runs hidden.** It publishes no address, opens no port on the home router and carries no traffic for others.
+5. **Random ports, own router.** Every start picks two new ports. The browser must never talk to an i2pd that it did not start.
+6. **Everything is burned.** All state goes into the session folder, in the temporary directory or next to the program, and is deleted at the end, also after Ctrl-C. What a crash leaves is deleted at the next start. Only `Downloads` stays. Nothing else may be left on the computer.
+7. **Podman is optional.** If it works, i2pd runs in its container. If not, i2pd runs as a normal process, without asking anything. Never tell users to install Podman, not in the README either.
+8. **The same settings on every system.** See "Copies" below.
+9. **Versions live in files that contain nothing else:** `VERSION`, `FIREFOX_VERSION`, `I2PD_VERSION`. Scripts and workflows read them. Do not repeat a version anywhere.
+10. **Two tabs at the start,** the start page and the i2pd console, and two buttons, "New Identity" and "i2pd console".
+
+## How a session works
+
+On Linux, macOS and in the Flatpak this is `session.sh`, on Windows `windows/start.ps1`. Both do the same.
+
+1. The start script of the system says where the browser is and how to start Firefox: `start-i2pd-browser` (Linux), `i2pdbrowser-portable` (macOS), `flatpak/i2pdbrowser.sh`. Then it loads `session.sh` and calls `run_browser`.
+2. Folders of dead sessions are deleted. On Linux and macOS a session is dead if the process in its file `pid` does not run any more.
+3. A new folder is made: `/tmp/i2pdbrowser.XXXXXXXX`, on Windows `session` next to the program. It holds `i2pd` (the router), `profile` (a copy of the empty profile), and `home` and `tmp` for everything else Firefox writes.
+4. Two random ports are picked. They go to i2pd as arguments and to Firefox as `I2PDBROWSER_PROXY_PORT` and `I2PDBROWSER_CONSOLE_PORT`.
+5. i2pd starts. On Linux and macOS this is the script `i2pd/i2pd start|stop`, on Windows it is part of `start.ps1`. With Podman: `podman create` with a read-only container without any rights, `podman cp` for the settings, `podman start`, then a check that the console port really answers. If any of this fails, it falls back to a normal process.
+6. Firefox starts with `-no-remote -profile`. It reads its settings in this order:
+   * `defaults/pref/autoconfig.js` only points to the next file.
+   * `i2pdbrowser.cfg` has all settings. The numbered sections say where each group comes from: I2P, Tor's "Safest", shared by Tor and Mullvad Browser, fonts, LibreWolf.
+   * `i2pdbrowser/I2pdBrowser.sys.mjs` is loaded at the end of that file. It has the User-Agent, the filter for requests, the start page, the two buttons and a few repairs of things that Firefox changes while it starts.
+   * `distribution/policies.json` has what only works as a policy, like the search engine.
+7. When Firefox has ended, i2pd is stopped and the folder is deleted. "New Identity" writes the file `new-identity` into the profile and quits. The start script sees it and starts the next session.
+
+What may leave Firefox: `network.proxy.*` sends everything to i2pd, `network.dns.disabled` stops all lookups, and only the console port is opened directly. On top of that `isAllowed()` in the module keeps pages away from the console and cancels what Firefox itself wants from anything but I2P.
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `linux/`, `macos/`, `windows/` | One folder per system. `build/build` or `build/build.cmd` prepares the browser there. |
+| `*/build/preferences/` | Goes into the Firefox folder: settings, module, start page |
+| `*/build/profile/` | The empty profile: bookmarks and the certificate of the PurpleI2P CA |
+| `linux/i2pd/`, `macos/build/i2pd/`, `windows/build/i2pd/` | Settings, address book and reseed certificates for i2pd, and the start script |
+| `linux/build/scripts/`, `macos/build/scripts/` | Start scripts |
+| `flatpak/` | Packs what was built in `linux/` |
+| `FONTS` | Checksum and address of the package that the fonts are taken from |
+| `scripts/build-i2pd` | Builds a static i2pd for the Linux package. There is no such download. |
+| `scripts/smoke-test.py` | Starts a finished browser and checks it |
+| `scripts/update.py` | Moves i2pd or Firefox to the newest version |
+| `docs/` | The documentation page for GitHub Pages. Like this file, it is not part of the packages. |
+
+### Copies
+
+Many files exist three times, because each folder has to work alone. Edit the one in `linux/` and copy it. This must print nothing, the release checks it too:
+
+```sh
+for platform in macos windows; do
+  diff -r -x chrome linux/build/preferences $platform/build/preferences
+  diff -r linux/build/profile $platform/build/profile
+  diff -r -x i2pd linux/i2pd $platform/build/i2pd
+done
+diff linux/i2pd/i2pd macos/build/i2pd/i2pd
+diff linux/build/scripts/session.sh macos/build/scripts/session.sh
+```
+
+After a build, `linux/i2pd` also has files that git ignores (`i2pd-amd64`, `I2PD_VERSION`, `files`). Do not copy those. What changes in `session.sh` or in the `i2pd` script usually has a counterpart in `start.ps1`.
+
+## Build
+
+```sh
+linux/build/build            # Firefox, fonts, NoScript, and i2pd if there is no Podman and none installed
+linux/browser/start-i2pd-browser --verbose
+macos/build/build            # only on a Mac
+windows\StartI2PdBrowser.bat # builds the first time, then starts
+```
+
+* `I2PD_NO_PODMAN=1` turns Podman off, for building and for running.
+* `scripts/build-i2pd` before `linux/build/build` puts a static i2pd into the package, as the release does. It needs Docker or Podman.
+* The Flatpak is made from the finished `linux/` folder. The commands are at the top of `flatpak/website.i2pd.i2pdbrowser.yml`. A Flatpak cannot use the Podman of the host.
+* To try a change of the settings you don't need a new build: `cp -r linux/build/preferences/* linux/browser/`.
+
+## Test
+
+```sh
+scripts/smoke-test.py linux/browser/start-i2pd-browser --verbose
+I2PD_NO_PODMAN=1 scripts/smoke-test.py linux/browser/start-i2pd-browser --verbose
+```
+
+It starts the browser without a window, drives it through Marionette (port 2828 must be free) and closes it. It checks the versions, whether i2pd runs hidden and where it should run, the two tabs, that the clearnet is not reachable, the User-Agent, the fonts, JavaScript, NoScript and the buttons, and that nothing is left afterwards. It works without a connection to I2P. Run it both ways after every change, and extend it when you add something that must not break.
+
+It does not see what things look like and never opens an I2P site. After bigger changes also check by hand:
+
+* an I2P site opens (the first one takes a minute or two)
+* New Identity brings a new router identity in the console and an empty profile
+* after closing there is no `/tmp/i2pdbrowser.*`, no i2pd and no container
+* a page cannot open the console or another port on 127.0.0.1
+
+You probably don't have a Windows computer or a Mac. Start the release workflow by hand for your branch (`gh workflow run release.yml --ref BRANCH`): it builds and tests on all systems and publishes nothing. Without GitHub, the Windows package runs in Wine if `MOZ_HEADLESS=1` is set, and the scripts for macOS can at least be tried with bash 3.2.
+
+Never say that something works if you have not run it. Say what you could not test.
+
+## Versions and releases
+
+* Pushing a new number in `VERSION` to `main` or `master` makes the tag and the release. Nobody creates tags by hand. Only raise it if a release is wanted.
+* `update.yml` runs once a day. It looks for a new i2pd and a new Firefox ESR, builds, runs the smoke test, commits, raises the last number in `VERSION` and starts the release.
+* `commit.yml` is the workflow "Tag". It keeps the file name of a workflow of the original project, so that the old one is replaced.
+* `release.yml` builds the packages for Linux, macOS, Windows and Flatpak, runs the smoke test on each and publishes the ones that passed, with `SHA512SUMS`.
+* A push that a workflow makes does not start other workflows. That is why they call `gh workflow run`.
+
+## Common tasks
+
+**Change or add a setting.** Put it into the section of `i2pdbrowser.cfg` it belongs to, with a comment that says why. Use `lockPref` if changing it would break a rule, `defaultPref` for the rest. Then copy the file. Check the value in the running browser: some settings are changed by Firefox while it starts, and a name that Firefox does not know is ignored silently.
+
+**Compare with Tor Browser.** Its settings are in `browser/app/profile/001-base-profile.js` (shared with Mullvad Browser) and `000-tor-browser.js` of its source code. Use the branch of the same ESR. What we leave out on purpose: settings of code that only their Firefox has, HTTPS-only mode and OCSP (I2P sites are plain HTTP), updates, and everything about Tor itself.
+
+**Compare with LibreWolf.** Its settings are in `librewolf.cfg`. Most of what matters here is the same as in Tor Browser. Section 5 has what was worth adding.
+
+**A new major version of Firefox ESR.** The update job tries it alone, but look at these yourself: the imports at the top of `I2pdBrowser.sys.mjs` (they are internals of Firefox and move around), the new settings of Tor Browser for that ESR, and settings that do not exist any more.
+
+**A new i2pd.** `update.py` also replaces the reseed certificates. Check that the options in `hidden` still do the same: the console must say "Firewalled", and the smoke test must find the container of that version.
+
+**New fonts.** They are pinned and nothing updates them. Change the line in `FONTS`, also if the old package is not there any more, and compare the names with section 4 of the settings. The smoke test fails if a font is missing or if one of the computer shows up.
+
+**The documentation page.** The text is `docs/index.md`, the design is `docs/_layouts/default.html`. GitHub builds it with Jekyll. A new heading has to go into the list in the layout by hand. No scripts and nothing from other servers on that page. If the start page changes, take a new `docs/screenshot.png`.
+
+## Traps
+
+* `windows/build/build.cmd` is in **code page 866** with CRLF, because of its Russian messages. An editor that saves UTF-8 destroys them. Edit it with Python: `open(path, encoding="cp866", newline="")`.
+* `windows/start.ps1` is ASCII with CRLF and must run in Windows PowerShell 5.1. No `&&`, `??` or `? :`.
+* `session.sh` and the script `i2pd` also run on macOS: bash 3.2, and `sed`, `tar` and `cp` of BSD.
+* `*.sh` needs LF on every system, `container.sh` runs inside of a Linux container.
+* Firefox writes outside of its profile unless `HOME`, `TMPDIR`, `MOZ_APP_DATA` and `MOZ_LOCAL_APP_DATA` point into the session. On Windows it writes to the registry and to `ProgramData` anyway, `Remove-Trace` takes care of that.
+* On Linux the fonts only work if Firefox is started from its own folder, because `fonts.conf` looks for `fonts` in the current directory.
+* i2pd ignores `trust.hidden` unless `trust.enabled` is on.
+* On Windows i2pd does not start while another i2pd is running. The script shows a message then.
+* All running copies of a Flatpak share one `/tmp`, so each gets its own directory in it.
+* Pages can't draw SVG and can't run scripts, and that includes our own start page.
+
+## Decisions that were made already
+
+* **The system can be found out.** Text is a few pixels taller or shorter on each system, and pages can load some built-in images of Firefox that only exist on one of them. A filter for those images was tried and dropped, because it is code in every page process and the text gives the answer anyway. Say so honestly instead of promising that the system is hidden.
+* **Fonts are the same on every system,** although Tor Browser uses those of Windows and macOS there. Our crowd is too small to split it.
+* **Not taken from LibreWolf:** its TLS settings, because servers can recognize them, uBlock Origin, because its lists come from the clearnet, DNS over HTTPS, because we have no DNS, and its larger windows without letterboxing.
+* **The container gets its files with `podman cp`,** not with a mounted folder. This works in the virtual machine that Podman uses on macOS and Windows, and the container never sees a folder of the user.
+* **Releases are a packed folder.** Firefox cannot be one static program.
+* **The browser does not update itself.** It has no way to the clearnet.
+
+## Handing over work
+
+* If you can push, work on a branch and keep one change per commit.
+* If you can't, give the owner **one single `tar.gz`**, relative to the root of the repository, with only the files that are new or changed. The owner unpacks it in the root. A tar cannot delete anything, so name files to delete separately, as a `git rm` command. Unpack it into a fresh clone yourself before you hand it over, and compare.
+* The owner sends changes to the original project as separate issues and pull requests. For every change write a text for an issue: what the problem is, what the change does about it, what was tested and what was not. It has to sound like a person who ran into the problem: short, in the first person, without lists of features and without praise. Keep these texts out of the repository.
+
+## Writing
+
+* README: short and on a high level. What it is, why, what it does, how to get it. No placeholders, no badges, no emoji. Details go to `docs/index.md`.
+* Plain words and short sentences. The readers use the browser, they don't build it.
+* No promises that were not checked. The documentation has a section "What it cannot do", keep it honest and up to date.
+* Comments in code say why, not what, and fit into 90 columns.
+* The name is "I2Pd Browser". File names, folders and the app id keep `i2pdbrowser`.

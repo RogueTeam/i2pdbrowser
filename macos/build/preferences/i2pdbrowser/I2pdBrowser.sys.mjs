@@ -17,8 +17,8 @@ const CONSOLE = `http://127.0.0.1:${Services.env.get("I2PDBROWSER_CONSOLE_PORT")
 
 /*** Requests ***/
 
-// Firefox 153 puts the real operating system into the User-Agent header. Without
-// JavaScript a site has no easy way to learn it otherwise, so everybody says Windows.
+// Firefox 153 tells every site the real operating system. Here everybody says Windows. A
+// site can still find it out by measuring how text is drawn, but not from its logs.
 const VERSION = `${parseInt(Services.appinfo.version)}.0`;
 const USER_AGENT = `Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:${VERSION}) Gecko/20100101 Firefox/${VERSION}`;
 

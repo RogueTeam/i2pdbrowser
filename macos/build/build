@@ -107,6 +107,17 @@ download "$extensions/en-US@dictionaries.addons.mozilla.org.xpi" "$addons/file/4
 echo "Downloading NoScript extension..."
 download "$extensions/{73a6fe31-595d-460b-a920-fcc0f8843232}.xpi" "$addons/latest/noscript/latest.xpi"
 
+echo "Downloading fonts..."
+# The fonts of Tor Browser for Linux. Mullvad Browser has the same ones, and its package
+# is on GitHub.
+read -r fontssum fontsurl < ../../FONTS
+download fonts.tar.xz "$fontsurl"
+[ "$(shasum -a 256 fonts.tar.xz | cut -c-64)" = "$fontssum" ] || fail "Wrong checksum: fonts.tar.xz"
+tar xf fonts.tar.xz -C $contents/Resources --strip-components=2 mullvad-browser/Browser/fonts ||
+	fail "Can't extract the fonts"
+chmod -R a+rX $contents/Resources/fonts # in the package they are for the owner only
+rm fonts.tar.xz
+
 echo "Adding standard configs..."
 cp -R preferences/* $contents/Resources/
 cp -R profile/* ../data/

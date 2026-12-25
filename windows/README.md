@@ -3,7 +3,7 @@ I2Pd Browser for Windows
 
 How to use
 -----
-Start `StartI2PdBrowser.bat`. The first time it downloads Firefox and adds the settings.
+Start `StartI2PdBrowser.bat`. The first time it downloads Firefox and the fonts, and adds the settings.
 
 To update, run `build.cmd` in the folder `build`.
 

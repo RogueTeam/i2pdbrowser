@@ -13,3 +13,7 @@
 /.flatpak-builder
 /flatpak/build
 /repo
+
+# Preview of the documentation
+/docs/_site
+/docs/.jekyll-cache

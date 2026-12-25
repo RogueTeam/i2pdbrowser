@@ -3,7 +3,7 @@ I2Pd Browser for Linux
 
 How to use
 -----
-1. Run `./build` in the folder `build`. It downloads Firefox and adds the settings.
+1. Run `./build` in the folder `build`. It downloads Firefox and the fonts, and adds the settings.
 2. Start `./start-i2pd-browser.desktop`.
 
 To update, run `./build` again.

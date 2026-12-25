@@ -25,6 +25,8 @@ export MOZ_APP_REMOTINGNAME="$FLATPAK_ID"
 export GSETTINGS_BACKEND=memory
 
 start_firefox () {
+    # Only the fonts of the browser, not the ones of this computer
+    export FONTCONFIG_FILE="$PWD/fonts/fonts.conf"
     exec ./firefox "$@"
 }
 

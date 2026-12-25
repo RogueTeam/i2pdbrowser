@@ -40,6 +40,13 @@ Services.obs.addObserver(subject => {
   const page = await (await fetch(console, { cache: "no-store" })).text();
   const status = name => page.match(`<b>${name}:</b>\\s*([^<]*)`)?.[1].trim();
 
+  // On Linux the list also has these names, which stand for one of the fonts
+  const generic = ["serif", "sans-serif", "monospace", "math"];
+  const ownFonts = Services.prefs.getStringPref("font.system.whitelist").split(", ");
+  const fonts = Cc["@mozilla.org/gfx/fontenumerator;1"]
+    .getService(Ci.nsIFontEnumerator)
+    .EnumerateAllFonts();
+
   // i2pd answers with an error page, because it only connects to I2P
   const tab = gBrowser.addTrustedTab("http://example.com/");
   while (tab.hasAttribute("busy") || tab.linkedBrowser.currentURI.spec == "about:blank") {
@@ -55,6 +62,8 @@ Services.obs.addObserver(subject => {
     clearnet: tab.linkedBrowser.contentTitle,
     direct: Services.prefs.getStringPref("network.proxy.no_proxies_on"),
     userAgent,
+    otherFonts: fonts.filter(font => !ownFonts.concat(generic).includes(font)),
+    missingFonts: ownFonts.filter(font => !fonts.includes(font)),
     javascript: Services.prefs.getBoolPref("javascript.enabled"),
     noscript: (await AddonManager.getAddonByID("{73a6fe31-595d-460b-a920-fcc0f8843232}"))?.isActive,
     buttons: ["i2pd-new-identity", "i2pd-console"].every(id =>
@@ -147,6 +156,8 @@ def main():
         "clearnet": "I2Pd HTTP proxy",
         "direct": result["console"].removeprefix("http://").rstrip("/"),
         "userAgent": f"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:{major}.0) Gecko/20100101 Firefox/{major}.0",
+        "otherFonts": [],
+        "missingFonts": [],
         "javascript": False,
         "noscript": True,
         "buttons": True,

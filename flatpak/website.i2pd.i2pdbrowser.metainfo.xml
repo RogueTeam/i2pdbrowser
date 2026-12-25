@@ -4,16 +4,17 @@
   <name>I2Pd Browser</name>
   <summary>Browse I2P and leave nothing behind</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>BSD-3-Clause AND MPL-2.0 AND GPL-3.0-or-later</project_license>
+  <project_license>BSD-3-Clause AND MPL-2.0 AND GPL-3.0-or-later AND OFL-1.1</project_license>
   <developer id="website.i2pd.i2pdbrowser">
     <name>I2Pd Browser contributors</name>
   </developer>
   <description>
     <p>
-      Firefox ESR with its own i2pd router, set up for websites inside of the I2P network.
+      Firefox and an i2pd router in one app, for websites inside of the I2P network. There is
+      nothing to set up.
     </p>
     <ul>
-      <li>All settings that make users look alike are taken from Tor Browser</li>
+      <li>Privacy settings from Tor Browser and LibreWolf, so that all users look alike</li>
       <li>JavaScript is always off</li>
       <li>i2pd is hidden and carries no traffic for others</li>
       <li>Every start uses a new I2P identity, and closing the browser deletes all data</li>

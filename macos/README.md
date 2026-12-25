@@ -3,7 +3,7 @@ I2Pd Browser for macOS
 
 How to use
 -----
-1. Run `./build` in the folder `build`. It downloads Firefox and adds the settings.
+1. Run `./build` in the folder `build`. It downloads Firefox and the fonts, and adds the settings.
 2. Start `./i2pdbrowser-portable`.
 
 To update, run `./build` again.
