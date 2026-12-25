@@ -1,0 +1,11 @@
+# Changelog
+
+## [1.2.0](https://github.com/RogueTeam/i2pdbrowser/compare/v1.1.0...v1.2.0) (2026-12-25)
+
+### Features
+
+* raise the version from the commit messages ([ad125be](https://github.com/RogueTeam/i2pdbrowser/commit/ad125be0a7aa2eba23febc102780b3f6a0840422))
+
+### Bug Fixes
+
+* updated version to use the latest one pointed by the repository ([6988f9e](https://github.com/RogueTeam/i2pdbrowser/commit/6988f9e4245ad3bc5fea9e714c50296c76c920e2))
