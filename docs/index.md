@@ -85,6 +85,15 @@ This downloads Firefox, the fonts and, if you need it, i2pd. The folders of the 
 
 If you want to check what the browser does, start with these files. `session.sh` and, on Windows, `start.ps1` run a session from the first folder to the last deleted file. `i2pdbrowser.cfg` has all the settings, with the reasons. `I2pdBrowser.sys.mjs` is all that was added to Firefox: the start page, the two buttons and a filter for requests.
 
+## Donate
+
+The browser is free. If you like it, you can support the work on it:
+
+* **Bitcoin:** `bc1q4y5h5pmandahz78r4s44kdka0qk4wwzaxv8ww9`
+* **Ethereum:** `0xA96650d94A689e1169aaC002Aa809D4F30b1B9CF`
+
+Payments with Bitcoin and Ethereum are public, so a donation can be traced back to you.
+
 ## Thanks
 
 I2Pd Browser is a fork of [i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser) by the PurpleI2P project. It stands on the work of Mozilla, the Tor Project, Mullvad, LibreWolf and NoScript, but has no connection with them. The scripts have a BSD license, Firefox has the MPL, NoScript the GPL and the fonts the Open Font License.

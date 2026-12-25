@@ -169,6 +169,9 @@ jobs:
     # One system that failed does not hold back the others
     if: ${{ !cancelled() && github.ref_type == 'tag' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
 
     steps:
     - name: Checkout
@@ -195,3 +198,11 @@ jobs:
         gh release view "$TAG" ||
           gh release create "$TAG" --verify-tag --title "I2Pd Browser ${TAG#v}" --notes "$notes"
         gh release upload "$TAG" i2pdbrowser-* SHA512SUMS --clobber
+
+    - name: Show the new version on the documentation page
+      env:
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        # GitHub does not build the page again for what a workflow has pushed
+        gh api --method POST "repos/$GH_REPO/pages/builds" || echo "There is no page yet"

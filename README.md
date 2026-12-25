@@ -13,6 +13,8 @@
 
 # I2Pd Browser
 
+[![Version](docs/version.svg)](../../releases/latest)
+
 Browse I2P, look like everybody else and leave nothing behind.
 
 I2Pd Browser is Firefox and an [i2pd](https://i2pd.website) router in one folder. Start it and you are on I2P, without installing or setting up anything. Close it, and everything it knew about you is deleted.
@@ -45,6 +47,22 @@ i2pd starts from scratch every time, so the first page takes a minute or two.
 The browser does not update itself, get the new package for that. Files that you have saved are in the folder `Downloads` of the old one.
 
 To build it yourself, see the folders [linux](linux), [macos](macos), [windows](windows) and [flatpak](flatpak).
+
+## Donate
+
+If you like the browser, you can support the work on it.
+
+Bitcoin:
+
+```
+bc1q4y5h5pmandahz78r4s44kdka0qk4wwzaxv8ww9
+```
+
+Ethereum:
+
+```
+0xA96650d94A689e1169aaC002Aa809D4F30b1B9CF
+```
 
 ---
 

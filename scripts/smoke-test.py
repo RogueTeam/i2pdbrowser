@@ -53,7 +53,10 @@ Services.obs.addObserver(subject => {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
 
+  const startPage = await (await fetch("resource://i2pdbrowser/home.html")).text();
+
   return {
+    version: startPage.match(/>(\d+\.\d+\.\d+)</)?.[1],
     firefox: Services.appinfo.version,
     i2pd: status("Version"),
     container: status("Data path") == "/home/i2pd/data",
@@ -148,6 +151,7 @@ def main():
     firefox = version("FIREFOX_VERSION").removesuffix("esr")
     major = firefox.split(".")[0]
     expected = {
+        "version": json.loads((ROOT / "package.json").read_text())["version"],
         "firefox": firefox,
         "i2pd": version("I2PD_VERSION"),
         "container": bool(shutil.which("podman")) and not os.environ.get("I2PD_NO_PODMAN"),

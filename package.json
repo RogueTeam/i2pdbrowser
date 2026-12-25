@@ -12,6 +12,30 @@
   },
   "commit-and-tag-version": {
     "header": "# Changelog\n",
-    "noBumpWhenEmptyChanges": true
+    "noBumpWhenEmptyChanges": true,
+    "bumpFiles": [
+      "package.json",
+      "package-lock.json",
+      {
+        "filename": "docs/version.svg",
+        "updater": "scripts/version-in-page.js"
+      },
+      {
+        "filename": "docs/_layouts/default.html",
+        "updater": "scripts/version-in-page.js"
+      },
+      {
+        "filename": "linux/build/preferences/i2pdbrowser/home.html",
+        "updater": "scripts/version-in-page.js"
+      },
+      {
+        "filename": "macos/build/preferences/i2pdbrowser/home.html",
+        "updater": "scripts/version-in-page.js"
+      },
+      {
+        "filename": "windows/build/preferences/i2pdbrowser/home.html",
+        "updater": "scripts/version-in-page.js"
+      }
+    ]
   }
 }
