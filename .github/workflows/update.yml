@@ -1,0 +1,67 @@
+name: Update
+
+# Looks for new versions of i2pd and Firefox once a day. A new version has to pass the test.
+# Then it goes into the repository and gets its own release.
+
+on:
+  schedule:
+  - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  update:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # the second one continues with the commit of the first
+      matrix:
+        part: [i2pd, firefox]
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ github.ref_name }}
+
+    - name: Look for a new version
+      id: update
+      run: |
+        scripts/update.py ${{ matrix.part }}
+        git add --all
+        git diff --cached --quiet || echo "found=yes" >> "$GITHUB_OUTPUT"
+
+    - name: Build
+      if: steps.update.outputs.found
+      run: |
+        scripts/build-i2pd
+        linux/build/build
+
+    - name: Test with the i2pd container
+      if: steps.update.outputs.found
+      run: scripts/smoke-test.py linux/browser/start-i2pd-browser --verbose
+
+    - name: Test with the static i2pd
+      if: steps.update.outputs.found
+      env:
+        I2PD_NO_PODMAN: 1
+      run: scripts/smoke-test.py linux/browser/start-i2pd-browser --verbose
+
+    - name: Commit
+      if: steps.update.outputs.found
+      env:
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+        PART: ${{ matrix.part }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit --message "Update $PART to $(cat "${PART^^}_VERSION")"
+        git push
+        # What a workflow pushes does not start other workflows by itself
+        gh workflow run commit.yml

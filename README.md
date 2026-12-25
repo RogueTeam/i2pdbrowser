@@ -1,17 +1,28 @@
-# i2pdbrowser
+# I2Pd Browser
 
-*Note: repository was force-pushed to remove bundled Firefox and big binaries from repository archive. Clone repository again to fetch new commit tree.*
+A fork of [PurpleI2P/i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser): Firefox ESR together with its own [i2pd](https://i2pd.website/) router. Start it and browse I2P, there is nothing to set up.
 
------
+## What this fork does
 
-This is a collection of scripts that will download the recent Firefox ESR release and configure it to connect over I2P, using i2pd.
-Since 1.2.6 pre-built version for Windows is excluded from repository, but releases will contain it.
+* **Hide in the crowd.** It uses the settings of Tor Browser at its safest level. JavaScript is always off.
+* **Leave nothing behind.** Every start has a new I2P identity. When you close the browser, everything except your downloads is deleted. The *New Identity* button does the same and starts again.
+* **Keep to yourself.** i2pd runs hidden, on random ports, and carries no traffic for others. An i2pd that is already running on your computer is never touched.
+* **Use Podman if it is there.** Then i2pd runs in its official container. Otherwise it runs as a normal program.
+* **Stay up to date.** New versions of i2pd and Firefox are tested and released automatically.
 
-## How to use it on Linux
+The browser opens with well-known I2P sites and the console of i2pd.
 
-1. Build preconfigured FireFox using script `build.sh` from `build` folder
-2. Run i2pd by executing `./i2pd` from `i2pd` folder
-3. Run FireFox by executing `./firefox-portable`
+## Download
 
-### Release signing
-Release hashsums signed with key [66f6c87b98ebcfe2](http://keyserver.ubuntu.com/pks/lookup?op=vindex&search=0x66F6C87B98EBCFE2)
+Get the package for your system from the [releases](../../releases), unpack it and start:
+
+* **Linux:** `start-i2pd-browser.desktop`
+* **macOS 12 or newer:** `i2pdbrowser-portable`. Unpack it with `tar xf` in the Terminal. After a double click on the package macOS blocks the browser, because Apple has not checked it.
+* **Windows 10 or newer:** `StartI2PdBrowser.bat`
+* **Flatpak:** install the file with `flatpak install` and start *I2Pd Browser* from the menu.
+
+i2pd starts from scratch every time, so the first page takes a minute or two.
+
+The browser does not update itself, get the new package for that. Files that you have saved are in the folder `Downloads` of the old one.
+
+To build it yourself, see the folders [linux](linux), [macos](macos), [windows](windows) and [flatpak](flatpak).

@@ -1,142 +1,122 @@
 #!/bin/sh
 
-# Copyright (c) 2013-2024, The PurpleI2P Project
+# Copyright (c) 2013-2026, The PurpleI2P Project
 # This file is part of Purple I2P project and licensed under BSD3
 # See full license text in LICENSE file at top of project tree
 
-dir=${0%/*}
-if [ "$dir" = "$0" ]; then
-  dir="."
-fi
-cd $dir
+# Prepares the browser in the directory above this one.
+#   build              get Firefox and, if it is needed, i2pd
+#   build --i2pd-only  get only i2pd
 
-arch=$(uname -m)
-language=$(osascript -e 'user locale of (get system info)' | sed -e 's/_/-/g')
-version="115.20.0esr"
-i2pdversion="2.56.0"
+cd "$(dirname "$0")" || exit 1
 
-ftpmirror="https://ftp.mozilla.org/pub/firefox/releases/${version}"
+version=$(cat ../../FIREFOX_VERSION)
+i2pdversion=$(cat ../../I2PD_VERSION)
+ftpmirror="https://ftp.mozilla.org/pub/firefox/releases/$version"
+addons="https://addons.mozilla.org/firefox/downloads"
 
-curlfind=$(which curl)
-if [ -z $curlfind ]; then
-	echo "'cURL' does not seem to be installed. The script needs it!"
+fail() {
+	echo "[Error] $*"
 	exit 1
+}
+
+# download FILE URL
+download() {
+	curl -L -f -# -o "$1" "$2" || fail "Can't download $2"
+}
+
+# check FILE NAME: compare a file with the line for NAME in SHA512SUMS
+check() {
+	expected=$(sed -n "s|^\([0-9a-f]\{128\}\) [ *]$2\$|\1|p" SHA512SUMS)
+	[ "$(shasum -a 512 "$1" | cut -c-128)" = "$expected" ] || fail "Wrong checksum: $1"
+}
+
+get_i2pd() {
+	echo "Downloading i2pd..."
+	file="i2pd_${i2pdversion}_osx.tar.gz"
+	url="https://github.com/PurpleI2P/i2pd/releases/download/$i2pdversion"
+	download "$file" "$url/$file"
+	download SHA512SUMS "$url/SHA512SUMS"
+	check "$file" "$file"
+	tar xfzO "$file" i2pd > ../i2pd/i2pd-osx || fail "Can't extract $file"
+	chmod +x ../i2pd/i2pd-osx
+	rm "$file" SHA512SUMS
+}
+
+command -v curl >/dev/null || fail "'cURL' does not seem to be installed. The script needs it!"
+
+if [ "$1" = "--i2pd-only" ]; then
+	get_i2pd
+	exit
 fi
 
 # We support only English (US) and Russian
-if [ "$language" != "ru" ]; then
-	language="en-US"
-fi
+case $(osascript -e 'user locale of (get system info)') in
+	ru*) language=ru ;;
+	*) language=en-US ;;
+esac
 
 echo "This script is preparing Firefox $version for use with I2Pd"
 
-file="Firefox ${version}.dmg"
-filepath="mac/${language}/${file}"
+file="Firefox $version.dmg"
 
-echo "Downloading $application..."
-
-tmpfilepath=$(echo $filepath | sed 's/ /%20/g')
-curl -L -f -# -o "${file}" "${ftpmirror}/${tmpfilepath}"
-if [ $? -ne 0 ]; then # Not found error, trying to cut language variable
-	echo "[TRY 2] I'll try downloading Firefox with shorter language code"
-	language=$(echo $language | cut -c-2)
-	# re-create variable with cutted lang
-	filepath="mac/$language/$file"
-	tmpfilepath=$(echo $filepath | sed 's/ /%20/g')
-	curl -L -f -# -o "${file}" "${ftpmirror}/${tmpfilepath}"
-	if [ $? -ne 0 ]; then # Not found error, trying to download english version
-		echo "[TRY 3] I'll try downloading Firefox with the English language code"
-		language="en_US"
-		# re-create lang variable
-		filepath="mac/$language/$file"
-		tmpfilepath=$(echo $filepath | sed 's/ /%20/g')
-		curl -L -f -# -o "${file}" "${ftpmirror}/${tmpfilepath}"
-		if [ $? -ne 0 ]; then # After that i can say only that user haven't internet connection
-			echo "[Error] Can't download file. Check your internet connectivity."
-			exit 1
-		fi
-	fi
-fi
-
-if [ ! -f "$file" ]; then
-	echo "[Error] Can't find downloaded file. Does it really exist?"
-	exit 1
-fi
+echo "Downloading Firefox..."
+download "$file" "$ftpmirror/mac/$language/Firefox%20$version.dmg"
 
 echo "Downloading checksum file and checking SHA512 checksum"
-curl -L -f -# -O "${ftpmirror}/SHA512SUMS"
-recv_sum=$(grep "$filepath" SHA512SUMS | cut -c-128)
-file_sum=$(shasum -a 512 "$file" | cut -c-128)
-if [ $recv_sum != $file_sum ]; then
-	echo "[Error] File checksum failed!"
-	exit 1
-else
-	echo "Checksum correct."
-	rm SHA512SUMS
-fi
+download SHA512SUMS "$ftpmirror/SHA512SUMS"
+check "$file" "mac/$language/$file"
+echo "Checksum correct."
 
 echo "Attaching image and copying files..."
-hdiutil attach "$file"
-cp -r /Volumes/Firefox/Firefox.app ../FirefoxESR.app
+hdiutil attach -nobrowse -readonly -mountpoint "$PWD/dmg" "$file" || fail "Can't open $file"
+rm -rf ../FirefoxESR.app ../data
+cp -R dmg/Firefox.app ../FirefoxESR.app
 mkdir ../data
 
 echo "Detaching image and removing image file..."
-hdiutil detach /Volumes/Firefox
+hdiutil detach "$PWD/dmg"
 rm "$file"
 
-## TODO: check on linux before make that changes
 # Deleting some not needed files
-rm -r ../FirefoxESR.app/Contents/Library
-rm -r ../FirefoxESR.app/Contents/MacOS/crashreporter.app
-rm ../FirefoxESR.app/Contents/MacOS/pingsender
-rm -r ../FirefoxESR.app/Contents/MacOS/updater.app
-rm ../FirefoxESR.app/Contents/Resources/browser/crashreporter-override.ini
-rm ../FirefoxESR.app/Contents/Resources/browser/features/formautofill@mozilla.org.xpi
-rm ../FirefoxESR.app/Contents/Resources/browser/features/screenshots@mozilla.org.xpi
-rm ../FirefoxESR.app/Contents/Resources/precomplete
-rm ../FirefoxESR.app/Contents/Resources/removed-files
-rm ../FirefoxESR.app/Contents/Resources/update*
+contents="../FirefoxESR.app/Contents"
+rm -rf $contents/Library
+rm -rf $contents/MacOS/crashhelper $contents/MacOS/crashreporter.app
+rm -rf $contents/MacOS/pingsender
+rm -rf $contents/MacOS/updater.app
+rm -rf $contents/Resources/precomplete
+rm -rf $contents/Resources/removed-files
+rm -rf $contents/Resources/update*
 # And edit some places
-sed -i '' -e "s/Enabled=1/Enabled=0/g" "../FirefoxESR.app/Contents/Resources/application.ini"
-sed -i '' -e "s/ServerURL=.*/ServerURL=-/" "../FirefoxESR.app/Contents/Resources/application.ini"
+sed -i '' -e "s/Enabled=1/Enabled=0/g" $contents/Resources/application.ini
+sed -i '' -e "s/ServerURL=.*/ServerURL=-/" $contents/Resources/application.ini
 # Done!
 
 echo "Downloading language packs..."
-mkdir ../FirefoxESR.app/Contents/Resources/browser/extensions
-curl -L -f -# -o ../FirefoxESR.app/Contents/Resources/browser/extensions/langpack-ru@firefox.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4144376/russian_ru_language_pack-115.0.20230726.201356.xpi
-curl -L -f -# -o ../FirefoxESR.app/Contents/Resources/browser/extensions/ruspell-wiktionary@addons.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4215701/2696307-1.77.xpi
-curl -L -f -# -o ../FirefoxESR.app/Contents/Resources/browser/extensions/langpack-en-US@firefox.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4144407/english_us_language_pack-115.0.20230726.201356.xpi
-curl -L -f -# -o ../FirefoxESR.app/Contents/Resources/browser/extensions/en-US@dictionaries.addons.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4175230/us_english_dictionary-115.0.xpi
+extensions="$contents/Resources/browser/extensions"
+mkdir -p "$extensions"
+for lang in ru en-US; do
+	download "$lang.xpi" "$ftpmirror/mac/xpi/$lang.xpi"
+	check "$lang.xpi" "mac/xpi/$lang.xpi"
+	mv "$lang.xpi" "$extensions/langpack-$lang@firefox.mozilla.org.xpi"
+done
+rm SHA512SUMS
+download "$extensions/ruspell-wiktionary@addons.mozilla.org.xpi" "$addons/file/4215701/2696307-1.77.xpi"
+download "$extensions/en-US@dictionaries.addons.mozilla.org.xpi" "$addons/file/4175230/us_english_dictionary-115.0.xpi"
 
 echo "Downloading NoScript extension..."
-curl -L -f -# -o ../FirefoxESR.app/Contents/Resources/browser/extensions/{73a6fe31-595d-460b-a920-fcc0f8843232}.xpi https://addons.mozilla.org/firefox/downloads/file/4411102/noscript-12.1.1.xpi
+download "$extensions/{73a6fe31-595d-460b-a920-fcc0f8843232}.xpi" "$addons/latest/noscript/latest.xpi"
 
 echo "Adding standard configs..."
-cp -r preferences/* ../FirefoxESR.app/Contents/Resources/
-cp -r profile/* ../data/
+cp -R preferences/* $contents/Resources/
+cp -R profile/* ../data/
+cp -R scripts/* ../
+mkdir -p ../i2pd
+cp -R i2pd/* ../../I2PD_VERSION ../i2pd/
 
-if [ "$language" = "ru" ]; then
-	cp -r profile-ru/* ../data/
-else
-	cp -r profile-en/* ../data/
+# With Podman i2pd runs in its container and there is nothing to download
+if [ -n "$I2PD_NO_PODMAN" ] || ! command -v podman >/dev/null; then
+	get_i2pd
 fi
-
-echo '#!/bin/sh' > "../i2pdbrowser-portable"
-echo 'dir=${0%/*}' >> "../i2pdbrowser-portable"
-echo 'if [ "$dir" = "$0" ]; then' >> "../i2pdbrowser-portable"
-echo '  dir="."' >> "../i2pdbrowser-portable"
-echo 'fi' >> "../i2pdbrowser-portable"
-echo 'cd $dir' >> "../i2pdbrowser-portable"
-echo 'FirefoxESR.app/Contents/MacOS/firefox -profile data -no-remote' >> "../i2pdbrowser-portable"
-
-chmod +x "../i2pdbrowser-portable"
-
-echo "Downloading i2pd..."
-curl -L -f -# -O "https://github.com/PurpleI2P/i2pd/releases/download/${i2pdversion}/i2pd_${i2pdversion}_osx.tar.gz"
-mkdir ../i2pd
-tar xfz i2pd_${i2pdversion}_osx.tar.gz -C ../i2pd
-mv ../i2pd/i2pd ../i2pd/i2pd-osx
-cp -rf i2pd/* ../i2pd
-rm "i2pd_${i2pdversion}_osx.tar.gz"
 
 echo "... finished"

@@ -1,18 +1,37 @@
 @echo off
 
-REM Copyright (c) 2013-2025, The PurpleI2P Project
+REM Copyright (c) 2013-2026, The PurpleI2P Project
 REM This file is part of Purple i2pd project and licensed under BSD3
 REM See full license text in LICENSE file at top of project tree
 
-setlocal enableextensions
+REM Prepares the browser in the directory above this one.
+REM   build.cmd              get Firefox and, if it is needed, i2pd
+REM   build.cmd --i2pd-only  get only i2pd
+REM   --skipwait             do not wait for a key at the end
 
-set CURL=%~dp0curl.exe
-set FFversion=115.20.0esr
-set I2Pdversion=2.56.0
+setlocal enableextensions
+cd /d "%~dp0"
+
+REM Windows keeps its own curl up to date, the bundled one is for systems without it
+set CURL=%SystemRoot%\System32\curl.exe
+if not exist "%CURL%" set CURL=%~dp0curl.exe
+for /f %%v in (..\..\FIREFOX_VERSION) do set FFversion=%%v
+for /f %%v in (..\..\I2PD_VERSION) do set I2Pdversion=%%v
+set FFurl=https://ftp.mozilla.org/pub/firefox/releases/%FFversion%
+set AMOurl=https://addons.mozilla.org/firefox/downloads
+set NoScript={73a6fe31-595d-460b-a920-fcc0f8843232}.xpi
+set ext=..\Firefox\App\Firefox\browser\extensions
+REM What to do if the last command has failed
+set fail=if errorlevel 1 ( echo ERROR ^& (if not defined arg_skipwait pause) ^& exit 1 )
 call :GET_ARGS %*
 call :GET_LOCALE
 call :GET_PROXY
 call :GET_ARCH
+
+if defined arg_i2pdonly (
+	call :GET_I2PD
+	exit /b
+)
 
 if "%locale%"=="ru" (
 	echo Сборка I2Pd Browser Portable
@@ -26,12 +45,12 @@ if "%locale%"=="ru" (
 	echo Downloading Firefox ESR installer
 )
 
-"%CURL%" -L -f -# -o firefox.exe https://ftp.mozilla.org/pub/firefox/releases/%FFversion%/%xOS%/%locale%/Firefox%%20Setup%%20%FFversion%.exe %$X%
-if errorlevel 1 (
-	echo ERROR:%ErrorLevel%
-	pause
-	exit
-) else (echo OK!)
+"%CURL%" -L -f -# -o firefox.exe "%FFurl%/%xOS%/%locale%/Firefox%%20Setup%%20%FFversion%.exe" %$X%
+%fail%
+"%CURL%" -L -f -# -o SHA512SUMS "%FFurl%/SHA512SUMS" %$X%
+%fail%
+call :CHECK firefox.exe "%xOS%/%locale%/Firefox Setup %FFversion%.exe"
+echo OK!
 
 echo.
 if "%locale%"=="ru" (
@@ -40,52 +59,26 @@ if "%locale%"=="ru" (
 	echo Unpacking the installer and deleting unnecessary files
 )
 
+if exist ..\Firefox rmdir /S /Q ..\Firefox
 7z x -y -o..\Firefox\App firefox.exe > nul
+%fail%
 del /Q firefox.exe
 ren ..\Firefox\App\core Firefox
 del /Q ..\Firefox\App\setup.exe
-del /Q ..\Firefox\App\Firefox\browser\crashreporter-override.ini
-rmdir /S /Q ..\Firefox\App\Firefox\browser\features
 rmdir /S /Q ..\Firefox\App\Firefox\gmp-clearkey
 rmdir /S /Q ..\Firefox\App\Firefox\uninstall
 del /Q ..\Firefox\App\Firefox\Accessible*.*
 del /Q ..\Firefox\App\Firefox\application.ini
-del /Q ..\Firefox\App\Firefox\crashreporter.*
+del /Q ..\Firefox\App\Firefox\crash*.*
+del /Q ..\Firefox\App\Firefox\default-browser-agent.exe
 del /Q ..\Firefox\App\Firefox\*.sig
 del /Q ..\Firefox\App\Firefox\maintenanceservice*.*
-del /Q ..\Firefox\App\Firefox\minidump-analyzer.exe
+del /Q ..\Firefox\App\Firefox\pingsender.exe
 del /Q ..\Firefox\App\Firefox\precomplete
 del /Q ..\Firefox\App\Firefox\removed-files
-del /Q ..\Firefox\App\Firefox\ucrtbase.dll
 del /Q ..\Firefox\App\Firefox\update*.*
 
 mkdir ..\Firefox\App\Firefox\browser\extensions > nul
-echo OK!
-
-echo.
-if "%locale%"=="ru" (
-	echo Патчим внутренние файлы браузера для отключения навязчивых запросов
-) else (
-	echo Patching browser internal files to disable annoying external requests
-)
-
-7z -bso0 -y x ..\Firefox\App\Firefox\omni.ja -o..\Firefox\App\tmp > nul 2>&1
-
-REM Patching them
-sed -i "s/https\:\/\/firefox\.settings\.services\.mozilla\.com\/v1/http\:\/\/127\.0\.0\.1/" ..\Firefox\App\tmp\modules\SearchUtils.sys.mjs
-if errorlevel 1 ( echo ERROR:%ErrorLevel% && pause && exit ) else (echo Patched 1/2)
-sed -i "s/\"https\:\/\/firefox\.settings\.services\.mozilla\.com\/v1\",$/\"\",/" ..\Firefox\App\tmp\modules\AppConstants.sys.mjs
-if errorlevel 1 ( echo ERROR:%ErrorLevel% && pause && exit ) else (echo Patched 2/2)
-
-REM Backing up old omni.ja
-ren ..\Firefox\App\Firefox\omni.ja omni.ja.bak
-
-REM Repacking patched files
-7z a -mx0 -tzip ..\Firefox\App\Firefox\omni.ja -r ..\Firefox\App\tmp\* > nul
-
-REM Removing temporary files
-rmdir /S /Q ..\Firefox\App\tmp
-del ..\Firefox\App\Firefox\omni.ja.bak
 echo OK!
 
 echo.
@@ -94,14 +87,17 @@ if "%locale%"=="ru" (
 ) else (
 	echo Downloading language packs
 )
-"%CURL%" -L -f -# -o ..\Firefox\App\Firefox\browser\extensions\langpack-ru@firefox.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4144376/russian_ru_language_pack-115.0.20230726.201356.xpi
-if errorlevel 1 ( echo ERROR:%ErrorLevel% && pause && exit ) else (echo OK!)
-"%CURL%" -L -f -# -o ..\Firefox\App\Firefox\browser\extensions\ruspell-wiktionary@addons.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4215701/2696307-1.77.xpi
-if errorlevel 1 ( echo ERROR:%ErrorLevel% && pause && exit ) else (echo OK!)
-"%CURL%" -L -f -# -o ..\Firefox\App\Firefox\browser\extensions\langpack-en-US@firefox.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4144407/english_us_language_pack-115.0.20230726.201356.xpi
-if errorlevel 1 ( echo ERROR:%ErrorLevel% && pause && exit ) else (echo OK!)
-"%CURL%" -L -f -# -o ..\Firefox\App\Firefox\browser\extensions\en-US@dictionaries.addons.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4175230/us_english_dictionary-115.0.xpi
-if errorlevel 1 ( echo ERROR:%ErrorLevel% && pause && exit ) else (echo OK!)
+for %%l in (ru en-US) do (
+	"%CURL%" -L -f -# -o "%ext%\langpack-%%l@firefox.mozilla.org.xpi" "%FFurl%/%xOS%/xpi/%%l.xpi" %$X%
+	%fail%
+	call :CHECK "%ext%\langpack-%%l@firefox.mozilla.org.xpi" "%xOS%/xpi/%%l.xpi"
+)
+"%CURL%" -L -f -# -o "%ext%\ruspell-wiktionary@addons.mozilla.org.xpi" "%AMOurl%/file/4215701/2696307-1.77.xpi" %$X%
+%fail%
+"%CURL%" -L -f -# -o "%ext%\en-US@dictionaries.addons.mozilla.org.xpi" "%AMOurl%/file/4175230/us_english_dictionary-115.0.xpi" %$X%
+%fail%
+del /Q SHA512SUMS
+echo OK!
 
 echo.
 if "%locale%"=="ru" (
@@ -109,38 +105,28 @@ if "%locale%"=="ru" (
 ) else (
 	echo Downloading NoScript extension
 )
-"%CURL%" -L -f -# -o ..\Firefox\App\Firefox\browser\extensions\{73a6fe31-595d-460b-a920-fcc0f8843232}.xpi https://addons.mozilla.org/firefox/downloads/file/4411102/noscript-12.1.1.xpi
-if errorlevel 1 ( echo ERROR:%ErrorLevel% && pause && exit ) else (echo OK!)
+"%CURL%" -L -f -# -o "%ext%\%NoScript%" "%AMOurl%/latest/noscript/latest.xpi" %$X%
+%fail%
+echo OK!
 
 echo.
 if "%locale%"=="ru" (
 	echo Копирование файлов настроек в папку Firefox
 ) else (
-	echo Copying Firefox launcher and settings
+	echo Copying Firefox settings
 )
 mkdir ..\Firefox\App\DefaultData\profile\ > nul
 xcopy /E /Y profile\* ..\Firefox\App\DefaultData\profile\ > nul
-if "%locale%"=="ru" (
-	copy /Y profile-ru\* ..\Firefox\App\DefaultData\profile\ > nul
-) else (
-	copy /Y profile-en\* ..\Firefox\App\DefaultData\profile\ > nul
-)
-copy /Y firefox-portable\* ..\Firefox\ > nul
 xcopy /E /Y preferences\* ..\Firefox\App\Firefox\ > nul
 echo OK!
 
-echo.
-if "%locale%"=="ru" (
-	echo Загрузка I2Pd
-) else (
-	echo Downloading I2Pd
-)
-"%CURL%" -L -f -# -O https://github.com/PurpleI2P/i2pd/releases/download/%I2Pdversion%/i2pd_%I2Pdversion%_%xOS%_mingw.zip
-if errorlevel 1 ( echo ERROR:%ErrorLevel% && pause && exit ) else (echo OK!)
-7z x -y -o..\i2pd i2pd_%I2Pdversion%_%xOS%_mingw.zip i2pd.exe > nul
-del /Q i2pd_%I2Pdversion%_%xOS%_mingw.zip
-
 xcopy /E /I /Y i2pd ..\i2pd > nul
+copy /Y ..\..\I2PD_VERSION ..\i2pd\ > nul
+
+REM With Podman i2pd runs in its container and there is nothing to download
+where podman > nul 2>&1
+if errorlevel 1 set I2PD_NO_PODMAN=1
+if defined I2PD_NO_PODMAN call :GET_I2PD
 
 echo.
 if "%locale%"=="ru" (
@@ -151,7 +137,37 @@ if "%locale%"=="ru" (
 if not defined arg_skipwait pause
 exit /b
 
+:GET_I2PD
+echo.
+if "%locale%"=="ru" (
+	echo Загрузка I2Pd
+) else (
+	echo Downloading I2Pd
+)
+set file=i2pd_%I2Pdversion%_%xOS%_mingw.zip
+set url=https://github.com/PurpleI2P/i2pd/releases/download/%I2Pdversion%
+"%CURL%" -L -f -# -O "%url%/%file%" %$X%
+%fail%
+"%CURL%" -L -f -# -O "%url%/SHA512SUMS" %$X%
+%fail%
+call :CHECK %file% %file%
+7z x -y -o..\i2pd %file% i2pd.exe > nul
+%fail%
+del /Q %file% SHA512SUMS
+echo OK!
+goto :eof
+
+REM CHECK file name: compare a file with the line for name in SHA512SUMS
+:CHECK
+set hash=
+for /f "delims=" %%h in ('certutil -hashfile "%~1" SHA512 ^| findstr /v ":"') do set hash=%%h
+if not defined hash set hash=none
+findstr /l /c:"%hash: =%  %~2" /c:"%hash: =% *%~2" SHA512SUMS > nul
+%fail%
+goto :eof
+
 :GET_LOCALE
+set locale=en-US
 for /f "tokens=3" %%a in ('reg query "HKEY_USERS\.DEFAULT\Keyboard Layout\Preload"^|find "REG_SZ"') do (
 	if %%a==00000419 (set locale=ru) else (set locale=en-US)
 	goto :eof
@@ -171,8 +187,10 @@ goto :eof
 
 :GET_ARGS
 set arg_skipwait=
+set arg_i2pdonly=
 for %%a in (%*) do (
 	if "%%a"=="--skipwait" set arg_skipwait=yes
+	if "%%a"=="--i2pd-only" set arg_i2pdonly=yes
 )
 goto :eof
 

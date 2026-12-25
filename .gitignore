@@ -1,8 +1,15 @@
 .DS_Store
 /*.tar.gz
+/*.tar.xz
 /*.zip
 /*.7z
 /*.exe
 
 # Hash sums
 /SHA512SUMS*
+
+# Flatpak
+/*.flatpak
+/.flatpak-builder
+/flatpak/build
+/repo

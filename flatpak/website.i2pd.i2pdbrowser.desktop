@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=I2Pd Browser
+GenericName=Web Browser
+GenericName[ru]=Веб-браузер
+Comment=Browse I2P, everything is deleted when you close it
+Comment[ru]=Просмотр сайтов I2P, при закрытии всё удаляется
+Exec=i2pdbrowser %u
+Icon=website.i2pd.i2pdbrowser
+StartupWMClass=website.i2pd.i2pdbrowser
+StartupNotify=true
+Terminal=false
+Categories=Network;WebBrowser;
+Keywords=I2P;privacy;anonymity;eepsite;

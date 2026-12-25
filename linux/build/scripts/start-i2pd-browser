@@ -220,13 +220,6 @@ if [ ! "${PWD}" ]; then
 	surveysays="This system has a messed up shell.\n"
 fi
 
-# This is a fix for an ibus issue on some Linux systems. See #9353 for more
-# details. The symlink needs to be created before we change HOME.
-if [ ! -d ".config/ibus" ]; then
-  mkdir -p .config/ibus
-  ln -nsf ~/.config/ibus/bus .config/ibus
-fi
-
 # Fix up .desktop Icon and Exec Paths, and update the .desktop file from the
 # canonical version if it was changed by the updater.
 cp start-i2pd-browser.desktop ../
@@ -253,37 +246,40 @@ if [ "$register_desktop_app" -eq -1 ]; then
 	exit 0
 fi
 
-HOME="${PWD}"
-export HOME
-
 # Avoid overwriting user's dconf values. Fixes #27903.
 export GSETTINGS_BACKEND=memory
 
-cd "${HOME}"
+root="$(cd .. && pwd)"
+user_home="$HOME"
 
-# We pass all additional command-line arguments we get to Firefox.
-#
-# The --class parameter was added to fix bug 11102.
+# Called by session.sh with the arguments for Firefox. HOME is a temporary directory
+# by then.
+start_firefox () {
+    # This is a fix for an ibus issue on some Linux systems. See #9353 for more
+    # details.
+    mkdir -p "$HOME/.config/ibus"
+    ln -nsf "$user_home/.config/ibus/bus" "$HOME/.config/ibus"
+
+    # The --class parameter was added to fix bug 11102.
+    exec ./firefox --class "I2Pd Browser" "$@"
+}
+
+. ./session.sh
 
 if [ "$show_usage" -eq 1 ]; then
     # Display Firefox help, then our help
-    ./firefox --class "I2Pd Browser" \
-        -profile data --help 2>/dev/null
+    ./firefox --help 2>/dev/null
     browser_usage
 elif [ "$detach" -eq 1 ] ; then
-    ./firefox --class "I2Pd Browser" \
-       -profile data "${@}" > "$logfile" 2>&1 </dev/null &
+    run_browser "$@" > "$logfile" 2>&1 </dev/null &
     disown "$!"
 elif [ "$log_output" -eq 1 -a "$show_output" -eq 1 ]; then
-    ./firefox --class "I2Pd Browser" \
-        -profile data "${@}" 2>&1 </dev/null | \
+    run_browser "$@" 2>&1 </dev/null | \
         tee "$logfile"
 elif [ "$show_output" -eq 1 ]; then
-    ./firefox --class "I2Pd Browser" \
-        -profile data "${@}" < /dev/null
+    run_browser "$@" < /dev/null
 else
-    ./firefox --class "I2Pd Browser" \
-        -profile data "${@}" > "$logfile" 2>&1 </dev/null
+    run_browser "$@" > "$logfile" 2>&1 </dev/null
 fi
 
-exit $?
+exit 0

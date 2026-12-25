@@ -1,124 +1,157 @@
 #!/bin/sh
 
-# Copyright (c) 2013-2024, The PurpleI2P Project
+# Copyright (c) 2013-2026, The PurpleI2P Project
 # This file is part of Purple I2P project and licensed under BSD3
 # See full license text in LICENSE file at top of project tree
 
-dir=${0%/*}
-if [ "$dir" = "$0" ]; then
-  dir="."
-fi
-cd $dir
+# Prepares the browser in the directory above this one.
+#   build              get Firefox and, if it is needed, i2pd
+#   build --i2pd-only  get only i2pd
 
-arch=$(uname -m)
-language=$(echo $LANG | cut -c-5 | sed s/_/-/g)
-version="115.20.0esr"
+cd "$(dirname "$0")" || exit 1
+
+version=$(cat ../../FIREFOX_VERSION)
+i2pdversion=$(cat ../../I2PD_VERSION)
 application="firefox"
 ftpmirror="https://ftp.mozilla.org/pub/$application/releases/$version"
+addons="https://addons.mozilla.org/firefox/downloads"
 
+fail() {
+	echo "[Error] $*"
+	exit 1
+}
+
+# download FILE URL
+download() {
+	curl -L -f -# -o "$1" "$2" || fail "Can't download $2"
+}
+
+# check FILE NAME: compare a file with the line for NAME in SHA512SUMS
+check() {
+	expected=$(sed -n "s|^\([0-9a-f]\{128\}\) [ *]$2\$|\1|p" SHA512SUMS)
+	[ "$(sha512sum "$1" | cut -c-128)" = "$expected" ] || fail "Wrong checksum: $1"
+}
+
+# There is no i2pd download that works on every distribution. On Debian, Ubuntu and
+# their relatives this unpacks the official package with the libraries it needs into
+# i2pd/files. Nothing gets installed.
+get_i2pd() {
+	command -v apt-get >/dev/null ||
+		fail "There is no i2pd download for this distribution. Please install i2pd with your package manager."
+
+	. /etc/os-release
+	arch=$(dpkg --print-architecture)
+	codename="${UBUNTU_CODENAME:-$VERSION_CODENAME}"
+	url="https://github.com/PurpleI2P/i2pd/releases/download/$i2pdversion"
+
+	echo "Downloading i2pd..."
+	rm -rf ../i2pd/files
+	mkdir ../i2pd/files
+	cd ../i2pd/files || exit 1
+	download SHA512SUMS "$url/SHA512SUMS"
+	# A release has one package for every distribution or a single one for all of them
+	package=$(grep -o "i2pd_$i2pdversion\(-1${codename}1\|_linux-all\)_$arch\.deb$" SHA512SUMS | tail -n 1)
+	[ -n "$package" ] || fail "There is no i2pd package for this system. Please install i2pd with your package manager."
+	download "$package" "$url/$package"
+	check "$package" "$package"
+
+	libraries=$(apt-get -s install "./$package" |
+		awk '$1 == "Inst" && $2 != "i2pd" && $3 ~ /^\(/ { print $2 }')
+	if [ -n "$libraries" ]; then
+		apt-get download $libraries || fail "Can't download the libraries of i2pd"
+	fi
+	for deb in *.deb; do
+		dpkg-deb -x "$deb" . || fail "Can't unpack $deb"
+	done
+	rm ./*.deb SHA512SUMS
+	cd - >/dev/null || exit 1
+
+	cat > "../i2pd/i2pd-$arch" <<-'EOF'
+		#!/bin/sh
+		files="$(dirname "$0")/files"
+		LD_LIBRARY_PATH="$(echo "$files"/usr/lib/*-linux-gnu*)" exec "$files/usr/bin/i2pd" "$@"
+	EOF
+	chmod +x "../i2pd/i2pd-$arch"
+}
+
+command -v curl >/dev/null || fail "'cURL' does not seem to be installed. The script needs it!"
+
+cp ../../I2PD_VERSION ../i2pd/
+
+if [ "$1" = "--i2pd-only" ]; then
+	get_i2pd
+	exit
+fi
+
+arch=$(uname -m)
 if [ "$arch" = "amd64" ]; then # OpenBSD (and maybe FreeBSD) returns amd64 as architecture instead x86_64
 	arch=x86_64
 fi
 
-curlfind=$(which curl)
-if [ -z $curlfind ]; then
-	echo "'cURL' does not seem to be installed. The script needs it!"
-	exit 1
-fi
-
 # We support only English (US) and Russian
-if [ "$language" != "ru" ]; then
-	language="en-US"
-fi
+case $LANG in
+	ru*) language=ru ;;
+	*) language=en-US ;;
+esac
 
 echo "This script is preparing $application $version for use with I2Pd"
 
-file="$application-$version.tar.bz2"
-filepath="linux-$arch/$language/$file"
+file="$application-$version.tar.xz"
 
 echo "Downloading $application..."
-curl -L -f -# -O $ftpmirror/$filepath
-if [ $? -ne 0 ]; then # Not found error, trying to cut language variable
-	echo "[TRY 2] I'll try downloading Firefox with shorter language code"
-	language=$(echo $language | cut -c-2)
-	# re-create variable with cutted lang
-	filepath="linux-$arch/$language/$file"
-	curl -L -f -# -O $ftpmirror/$filepath
-	if [ $? -ne 0 ]; then # Not found error, trying to download english version
-		echo "[TRY 3] I'll try downloading Firefox with the English language code"
-		language="en_US"
-		# re-create lang variable
-		filepath="linux-$arch/$language/$file"
-		curl -L -f -# -O $ftpmirror/$filepath
-		if [ $? -ne 0 ]; then # After that i can say only that user haven't internet connection
-			echo "[Error] Can't download file. Check your internet connectivity."
-			exit 1
-		fi
-	fi
-fi
-
-if [ ! -f $file ]; then
-	echo "[Error] Can't find downloaded file. Does it really exist?"
-	exit 1
-fi
+download "$file" "$ftpmirror/linux-$arch/$language/$file"
 
 echo "Downloading checksum file and checking SHA512 checksum"
-curl -L -f -# -O $ftpmirror/SHA512SUMS
-recv_sum=$(grep "$filepath" SHA512SUMS | cut -c-128)
-file_sum=$(sha512sum $file | cut -c-128)
-if [ $recv_sum != $file_sum ]; then
-	echo "[Error] File checksum failed!"
-	exit 1
-else
-	echo "Checksum correct."
-	rm SHA512SUMS
-fi
+download SHA512SUMS "$ftpmirror/SHA512SUMS"
+check "$file" "linux-$arch/$language/$file"
+echo "Checksum correct."
 
 echo "Extracting archive, please wait..."
-tar xfj $file
-rm $file
+tar xf "$file" || fail "Can't extract $file"
+rm "$file"
+rm -rf ../browser
 mv $application ../browser
 mkdir ../browser/data
 
 # Deleting some not needed files
-rm ../browser/crashreporter*
-rm ../browser/minidump-analyzer
-rm ../browser/pingsender
-rm ../browser/precomplete
-rm ../browser/removed-files
-rm ../browser/update*
-rm ../browser/Throbber-small.gif
-rm ../browser/browser/crashreporter-override.ini
-rm ../browser/browser/features/formautofill@mozilla.org.xpi
-rm ../browser/browser/features/screenshots@mozilla.org.xpi
-rm -r ../browser/icons
+rm -rf ../browser/crashhelper ../browser/crashreporter*
+rm -rf ../browser/pingsender
+rm -rf ../browser/precomplete
+rm -rf ../browser/removed-files
+rm -rf ../browser/update*
+rm -rf ../browser/icons
 # And edit some places
 sed -i 's/Enabled=1/Enabled=0/g' ../browser/application.ini
 sed -i 's/ServerURL=.*/ServerURL=-/' ../browser/application.ini
 # Done!
 
 echo "Downloading language packs..."
-mkdir ../browser/browser/extensions
-curl -L -f -# -o ../browser/browser/extensions/langpack-ru@firefox.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4144376/russian_ru_language_pack-115.0.20230726.201356.xpi
-curl -L -f -# -o ../browser/browser/extensions/ruspell-wiktionary@addons.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4215701/2696307-1.77.xpi
-curl -L -f -# -o ../browser/browser/extensions/langpack-en-US@firefox.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4144407/english_us_language_pack-115.0.20230726.201356.xpi
-curl -L -f -# -o ../browser/browser/extensions/en-US@dictionaries.addons.mozilla.org.xpi https://addons.mozilla.org/firefox/downloads/file/4175230/us_english_dictionary-115.0.xpi
+extensions="../browser/browser/extensions"
+mkdir -p "$extensions"
+for lang in ru en-US; do
+	download "$lang.xpi" "$ftpmirror/linux-$arch/xpi/$lang.xpi"
+	check "$lang.xpi" "linux-$arch/xpi/$lang.xpi"
+	mv "$lang.xpi" "$extensions/langpack-$lang@firefox.mozilla.org.xpi"
+done
+rm SHA512SUMS
+download "$extensions/ruspell-wiktionary@addons.mozilla.org.xpi" "$addons/file/4215701/2696307-1.77.xpi"
+download "$extensions/en-US@dictionaries.addons.mozilla.org.xpi" "$addons/file/4175230/us_english_dictionary-115.0.xpi"
 
 echo "Downloading NoScript extension..."
-curl -L -f -# -o ../browser/browser/extensions/{73a6fe31-595d-460b-a920-fcc0f8843232}.xpi https://addons.mozilla.org/firefox/downloads/file/4411102/noscript-12.1.1.xpi
+download "$extensions/{73a6fe31-595d-460b-a920-fcc0f8843232}.xpi" "$addons/latest/noscript/latest.xpi"
 
 echo "Adding standard configs..."
 cp -r preferences/* ../browser/
 cp -r profile/* ../browser/data/
 
-if [ "$language" = "ru" ]; then
-	cp -r profile-ru/* ../browser/data/
-else
-	cp -r profile-en/* ../browser/data/
-fi
-
 echo "Copying Desktop launch scripts..."
 cp -r scripts/* ../browser/
 cp scripts/start-i2pd-browser.desktop ../
+
+# With Podman i2pd runs in its container and there is nothing to download
+if { [ -n "$I2PD_NO_PODMAN" ] || ! command -v podman >/dev/null; } &&
+	! command -v i2pd >/dev/null && ! ls ../i2pd/i2pd-* >/dev/null 2>&1; then
+	get_i2pd
+fi
 
 echo ... finished

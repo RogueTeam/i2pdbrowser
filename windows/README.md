@@ -1,18 +1,20 @@
-I2Pd Browser Portable builder for Windows
+I2Pd Browser for Windows
 =====
-This is a script-based builder of I2Pd Browser Portable
 
 How to use
 -----
-1. Build pre-configured Firefox using script `build.cmd` from `build` folder
-2. Run bundle by executing `StartI2PdBrowser.bat`
+Start `StartI2PdBrowser.bat`. The first time it downloads Firefox and adds the settings.
 
-Links to software used for building i2pdbrowser
+To update, run `build.cmd` in the folder `build`.
+
+Where i2pd comes from
+-----
+If Podman is available, i2pd runs in its official container. Otherwise `build.cmd` downloads i2pd. Set `I2PD_NO_PODMAN=1` to never use Podman.
+
+Windows can only run one i2pd at a time. If you have your own, close it before you start the browser without Podman.
+
+Programs in the folder `build`
 -----
 * 7z: http://7-zip.org/
-* Curl: https://winampplugins.co.uk/curl/
+* Curl: https://curl.se/, only used if Windows has none
 * CA Root Certificates: https://raw.githubusercontent.com/bagder/ca-bundle/master/ca-bundle.crt
-* sed: http://unxutils.sourceforge.net/
-* Firefox Portable launcher: https://portableapps.com/apps/internet/firefox-portable-esr
-
-SHA512SUMS created with `find * -type f -print0 | xargs -0 -i sha512sum {}` command

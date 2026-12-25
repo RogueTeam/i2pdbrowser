@@ -1,24 +1,18 @@
-I2Pd Browser Portable builder for Linux
+I2Pd Browser for Linux
 =====
-This is a script-based builder of I2Pd Browser Portable
-
-What works now
------
-* Auto detecting system language
-* Auto detecting architecture
-* Pre-configuring Firefox to use with I2Pd
-* Auto downloading NoScript extension
 
 How to use
 -----
-1. Build pre-configured Firefox using script `./build` from `build` folder
-2. Run I2Pd by executing `./i2pd` from `i2pd` folder
-3. Run Firefox by executing `./start-i2pd-browser.desktop`
+1. Run `./build` in the folder `build`. It downloads Firefox and adds the settings.
+2. Start `./start-i2pd-browser.desktop`.
 
-Additional info
+To update, run `./build` again.
+
+Where i2pd comes from
 -----
-`./i2pd` from `i2pd` folder starts a screen session with i2pd in it.
-To stop the i2pd router you can use the commands `Start graceful shutdown` or `Force shutdown`
-from i2pd webconsole page `http://127.0.0.1:7070/?page=commands`
+* If Podman is available, i2pd runs in its official container.
+* Otherwise the browser uses the i2pd that is installed.
+* If there is none, `./build` gets the official package on Debian, Ubuntu and their relatives. It is only unpacked into `i2pd/files`, not installed.
+* On any other distribution install i2pd with your package manager, or build one with `../scripts/build-i2pd`.
 
-SHA512SUMS created with `find * -type f -print0 | xargs -0 -i sha512sum {}` command
+Set `I2PD_NO_PODMAN=1` to never use Podman.

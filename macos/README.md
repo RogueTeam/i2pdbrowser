@@ -1,23 +1,15 @@
-I2Pd Browser Portable builder for MacOS X
+I2Pd Browser for macOS
 =====
-This is a script-based builder of I2Pd Browser Portable
-
-What **MUST** work now (needed test)
------
-* Auto detecting system language
-* Pre-configuring Firefox to use with I2Pd
-* Auto downloading NoScript extension
 
 How to use
 -----
-1. Build pre-configured Firefox using script `./build` from `build` folder
-2. Run I2Pd by executing `./i2pd` from `i2pd` folder
-3. Run Firefox by executing `./i2pdbrowser-portable`
+1. Run `./build` in the folder `build`. It downloads Firefox and adds the settings.
+2. Start `./i2pdbrowser-portable`.
 
-Additional info
+To update, run `./build` again.
+
+Where i2pd comes from
 -----
-`./i2pd` from `i2pd` folder starts a screen session with i2pd in it.
-To stop the i2pd router you can use the commands `Start graceful shutdown` or `Force shutdown`
-from i2pd webconsole page `http://127.0.0.1:7070/?page=commands`
+If Podman is available, i2pd runs in its official container. Otherwise `./build` downloads i2pd. Set `I2PD_NO_PODMAN=1` to never use Podman.
 
-SHA512SUMS created with `find * -type f -print0 | xargs -0 -i sha512sum {}` command
+On a Mac with an Apple chip the downloaded i2pd needs Rosetta: `softwareupdate --install-rosetta`

@@ -1,0 +1,27 @@
+#!/bin/sh
+
+# Copyright (c) 2026, The PurpleI2P Project
+# This file is part of Purple i2pd project and licensed under BSD3
+# See full license text in LICENSE file at top of project tree
+
+# Builds a static i2pd and puts it into linux/i2pd. It runs on every distribution, there
+# is no such download. Needs Docker or Podman.
+
+set -e
+cd "$(dirname "$0")/.."
+
+version=$(cat I2PD_VERSION)
+engine=$(command -v docker || command -v podman)
+case $(uname -m) in
+	aarch64 | arm64) arch=arm64 ;;
+	*) arch=amd64 ;;
+esac
+
+source=$(mktemp -d)
+git clone --quiet --depth 1 --branch "$version" https://github.com/PurpleI2P/i2pd "$source"
+"$engine" run --rm -v "$source:/src:Z" -w /src docker.io/library/alpine:3.22 \
+	sh contrib/static/build-musl.sh
+install -m 755 "$source/i2pd" "linux/i2pd/i2pd-$arch"
+rm -rf "$source" 2>/dev/null || true # what Docker has written belongs to root
+
+"linux/i2pd/i2pd-$arch" --version

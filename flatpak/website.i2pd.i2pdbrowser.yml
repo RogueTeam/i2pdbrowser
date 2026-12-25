@@ -1,0 +1,50 @@
+# Packs the browser that was prepared in linux/:
+#
+#   scripts/build-i2pd
+#   linux/build/build
+#   flatpak-builder --user --install --force-clean \
+#       flatpak/build flatpak/website.i2pd.i2pdbrowser.yml
+#
+# A Flatpak cannot use the Podman of the host. So i2pd is part of the package and runs in
+# the sandbox of the Flatpak.
+
+app-id: website.i2pd.i2pdbrowser
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+branch: stable
+command: i2pdbrowser
+
+# No access to any files. To open and save them the browser uses the file dialog of the
+# desktop, which gives access to the chosen file only.
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+
+modules:
+  - name: i2pdbrowser
+    buildsystem: simple
+    build-options:
+      no-debuginfo: true # these are finished programs, leave them as they are
+    build-commands:
+      - install -Dm755 i2pdbrowser.sh /app/bin/i2pdbrowser
+      - install -Dm644 -t /app/share/applications $FLATPAK_ID.desktop
+      - install -Dm644 -t /app/share/icons/hicolor/256x256/apps $FLATPAK_ID.png
+      - sed -i "s|^</component>|  <releases><release version=\"$(cat VERSION)\"
+        date=\"$(date +%F)\"/></releases>\n&|" $FLATPAK_ID.metainfo.xml
+      - install -Dm644 -t /app/share/metainfo $FLATPAK_ID.metainfo.xml
+      - mkdir /app/i2pdbrowser
+      - mv browser i2pd /app/i2pdbrowser
+    sources:
+      - type: dir
+        path: ../linux
+        skip: [build]
+      - type: dir
+        path: .
+        skip: [build]
+      - type: file
+        path: ../VERSION
