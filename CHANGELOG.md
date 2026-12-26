@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/RogueTeam/i2pdbrowser/compare/v1.4.0...v1.4.1) (2026-12-26)
+
+### Bug Fixes
+
+* trigger ci ([8e49e62](https://github.com/RogueTeam/i2pdbrowser/commit/8e49e62da5bf4cd917fc75e72624fe1800a0d33e))
+* trigger ci ([0863a1c](https://github.com/RogueTeam/i2pdbrowser/commit/0863a1cac656ac1abbd6fe9f33f3ecfd5921eb2d))
+
 ## [1.4.0](https://github.com/RogueTeam/i2pdbrowser/compare/v1.3.0...v1.4.0) (2026-12-26)
 
 ### Features
