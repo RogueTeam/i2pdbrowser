@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.0](https://github.com/RogueTeam/i2pdbrowser/compare/v1.3.0...v1.4.0) (2026-12-26)
+
+### Features
+
+* add security levels for JavaScript and let users keep their router ([cfcd3aa](https://github.com/RogueTeam/i2pdbrowser/commit/cfcd3aa010bdae0d8a341867e918a1fa9530faf0))
+
+### Bug Fixes
+
+* remove old files and outdated certificates ([a8c59fc](https://github.com/RogueTeam/i2pdbrowser/commit/a8c59fc959f0ebba17b217ea5bb4177efa00f19d))
+
 ## [1.3.0](https://github.com/RogueTeam/i2pdbrowser/compare/v1.2.0...v1.3.0) (2026-12-25)
 
 ### Features

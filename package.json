@@ -1,6 +1,6 @@
 {
   "name": "i2pdbrowser",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Only holds the version of I2Pd Browser and the tool that raises it",
   "private": true,
   "license": "BSD-3-Clause",
