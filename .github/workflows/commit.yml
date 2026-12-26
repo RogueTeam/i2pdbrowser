@@ -27,7 +27,7 @@ on:
         - minor
         - major
 
-permissions:
+permissions
   actions: write
   contents: write
 
