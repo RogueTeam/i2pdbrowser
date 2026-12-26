@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome:">
+<title>Connect to I2P</title>
+<link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
+<link rel="stylesheet" href="dialog.css">
+<script src="connect.js" defer></script>
+</head>
+<body>
+<form>
+  <h1>Connect to I2P</h1>
+  <p id="problem" role="alert" hidden></p>
+
+  <label>
+    <input type="radio" name="router" value="fresh" checked autofocus>
+    <strong>Start fresh</strong>
+    <span>With a new router that nobody has seen before. It is deleted when you close the
+    browser.</span>
+  </label>
+
+  <label>
+    <input type="radio" name="router" value="stored">
+    <strong id="stored-title"></strong>
+    <span><span id="stored-speed"></span>, because it still knows other routers. They can
+    recognize it again, the sites you visit can't.</span>
+    <span id="stored-place"></span>
+  </label>
+
+  <footer>
+    <button type="button" id="delete" hidden>Delete the stored router</button>
+    <button class="primary">Connect</button>
+  </footer>
+</form>
+</body>
+</html>

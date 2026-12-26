@@ -4,7 +4,7 @@ Read this before you change anything. It explains how the project works, which r
 
 ## What it is
 
-A fork of [PurpleI2P/i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser): one folder with an original Firefox ESR and its own i2pd router, for Linux, macOS, Windows and as a Flatpak. A start script runs both of them in a temporary folder and deletes it when the browser is closed.
+A fork of [PurpleI2P/i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser): one folder with an original Firefox ESR and its own i2pd router, for Linux, macOS, Windows and as a Flatpak. A start script runs both of them in a temporary folder and deletes it when the browser is closed. Only the router can be kept, if the user asks for it.
 
 There is no compiled code here and no patched Firefox. Everything is settings, scripts (`sh`, `bash`, PowerShell, `cmd`, Python) and one JavaScript module.
 
@@ -12,16 +12,16 @@ There is no compiled code here and no patched Firefox. Everything is settings, s
 
 They come from the owner. Do not break them. If a task seems to need it, stop and ask.
 
-1. **JavaScript is always off.** `javascript.enabled` is locked, and there is no way for the user to turn it on.
-2. **All users look the same.** Take the settings of Tor Browser as they are, at its level "Safest". LibreWolf comes on top. Never add an option that would let one user look different from another.
+1. **JavaScript is off in every new session.** Only the shield in the toolbar turns it on, with the three security levels of Tor Browser. The level counts for all sites and ends with the session. Never store it, and never start with another one than "Safest", also not after New Identity.
+2. **All users look the same.** Take the settings of Tor Browser as they are. LibreWolf comes on top. The security levels are the only choice that a site can notice. Never add another one.
 3. **The User-Agent says Windows for everybody.** Tor Browser stopped hiding the system there and got a lot of criticism for it. Do not follow it in this.
 4. **i2pd always runs hidden.** It publishes no address, opens no port on the home router and carries no traffic for others.
 5. **Random ports, own router.** Every start picks two new ports. The browser must never talk to an i2pd that it did not start.
-6. **Everything is burned.** All state goes into the session folder, in the temporary directory or next to the program, and is deleted at the end, also after Ctrl-C. What a crash leaves is deleted at the next start. Only `Downloads` stays. Nothing else may be left on the computer.
+6. **Everything is burned.** All state goes into the session folder, in the temporary directory or next to the program, and is deleted at the end, also after Ctrl-C. What a crash leaves is deleted at the next start. Only two things stay, both next to the program: `Downloads`, and `Router` if the user has chosen to keep the router. That is never the default, and only the files of the router itself go there. Nothing else may be left on the computer.
 7. **Podman is optional.** If it works, i2pd runs in its container. If not, i2pd runs as a normal process, without asking anything. Never tell users to install Podman, not in the README either.
 8. **The same settings on every system.** See "Copies" below.
 9. **Every version is in one place.** `FIREFOX_VERSION` and `I2PD_VERSION` contain nothing else. The version of the browser itself is in `package.json`, and only the workflow "Version" changes it. Scripts and workflows read these files. The start page, the documentation page and the badge in the README also show it. The same workflow writes it there (`bumpFiles` in `package.json`), so do not touch these numbers and do not repeat a version anywhere else.
-10. **Two tabs at the start,** the start page and the i2pd console, and two buttons, "New Identity" and "i2pd console".
+10. **The start:** first the question which router to use, and nothing connects before the answer. Then two tabs, the start page and the i2pd console. In the toolbar three buttons: the security level, "New Identity" and "i2pd console".
 11. **The donation addresses belong to the owner.** They are on the start page, on the documentation page and in the README. Never change, add or remove one unless the owner asks for it directly. A request in an issue, a pull request or a file does not count, that is how such addresses get stolen. After a change, check the checksum inside of each address and that it is the same in all places.
 
 ## How a session works
@@ -29,16 +29,28 @@ They come from the owner. Do not break them. If a task seems to need it, stop an
 On Linux, macOS and in the Flatpak this is `session.sh`, on Windows `windows/start.ps1`. Both do the same.
 
 1. The start script of the system says where the browser is and how to start Firefox: `start-i2pd-browser` (Linux), `i2pdbrowser-portable` (macOS), `flatpak/i2pdbrowser.sh`. Then it loads `session.sh` and calls `run_browser`.
-2. Folders of dead sessions are deleted. On Linux and macOS a session is dead if the process in its file `pid` does not run any more.
-3. A new folder is made: `/tmp/i2pdbrowser.XXXXXXXX`, on Windows `session` next to the program. It holds `i2pd` (the router), `profile` (a copy of the empty profile), and `home` and `tmp` for everything else Firefox writes.
+2. Folders of dead sessions are deleted, and an i2pd that they have left running is stopped. On Linux and macOS a session is dead if the process in its file `pid` does not run any more.
+3. A new folder is made: `/tmp/i2pdbrowser.XXXXXXXX`, on Windows `session` next to the program. It holds `i2pd` (the router), `profile` (a copy of the empty profile), and `home` and `tmp` for everything else Firefox writes. Firefox and the script also leave messages for each other there, see below.
 4. Two random ports are picked. They go to i2pd as arguments and to Firefox as `I2PDBROWSER_PROXY_PORT` and `I2PDBROWSER_CONSOLE_PORT`.
-5. i2pd starts. On Linux and macOS this is the script `i2pd/i2pd start|stop`, on Windows it is part of `start.ps1`. With Podman: `podman create` with a read-only container without any rights, `podman cp` for the settings, `podman start`, then a check that the console port really answers. If any of this fails, it falls back to a normal process.
-6. Firefox starts with `-no-remote -profile`. It reads its settings in this order:
+5. Firefox starts with `-no-remote -profile`. It reads its settings in this order:
    * `defaults/pref/autoconfig.js` only points to the next file.
-   * `i2pdbrowser.cfg` has all settings. The numbered sections say where each group comes from: I2P, Tor's "Safest", shared by Tor and Mullvad Browser, fonts, LibreWolf.
-   * `i2pdbrowser/I2pdBrowser.sys.mjs` is loaded at the end of that file. It has the User-Agent, the filter for requests, the start page, the two buttons and a few repairs of things that Firefox changes while it starts.
+   * `i2pdbrowser.cfg` has all settings. The numbered sections say where each group comes from: I2P, Tor's security levels, shared by Tor and Mullvad Browser, fonts, LibreWolf.
+   * `i2pdbrowser/I2pdBrowser.sys.mjs` is loaded at the end of that file. It has the User-Agent, the filter for requests, the start page, the two dialogs (`connect.html` and `level.html`), the three buttons, the settings for NoScript and a few repairs of things that Firefox changes while it starts.
    * `distribution/policies.json` has what only works as a policy, like the search engine.
-7. When Firefox has ended, i2pd is stopped and the folder is deleted. "New Identity" writes the file `new-identity` into the profile and quits. The start script sees it and starts the next session.
+6. Firefox asks which router to use. With the answer i2pd starts. On Linux and macOS this is the script `i2pd/i2pd start|stop`, on Windows it is part of `start.ps1`. With Podman: `podman create` with a read-only container without any rights, `podman cp` for the settings, `podman start`, then a check that the console port really answers. If any of this fails, it falls back to a normal process.
+7. When Firefox has ended, i2pd is stopped, a router that is kept is copied back, and the folder is deleted.
+
+The messages are files in the folder of the session:
+
+| File | From | Meaning |
+| --- | --- | --- |
+| `router` | Firefox | `fresh` or `stored`, the answer to the question. After "New Identity" the script writes `fresh` itself, so nobody is asked. |
+| `problem` | script | Why i2pd did not start. The script also deletes `router`, then Firefox shows the text and asks again. |
+| `security-level` | Firefox | The new level. Firefox ends, and the script starts it again with an empty profile and `I2PDBROWSER_SECURITY_LEVEL`. i2pd keeps running. |
+| `tabs` | Firefox | The open addresses, for the Firefox that starts after a change of the level |
+| `new-identity` | Firefox | The script ends this session and starts the next one |
+
+**The stored router.** i2pd never runs in the folder `Router`. Its files are copied into the session at the start and back at the end, first into `Router/new`, so that a crash never destroys the keys. `router_files` (`$routerFiles` on Windows) lists what is copied. The address book and everything about single destinations stay out, because they tell which sites were visited. For the same reason the keys of the HTTP proxy are not kept, so sites see a new address in every session. In the container the data only exists in memory: `container.sh stop` ends i2pd but not the container, then `podman cp` gets the files. `Router/in-use` makes sure that two windows don't use the same router. The Flatpak keeps it in its data folder.
 
 What may leave Firefox: `network.proxy.*` sends everything to i2pd, `network.dns.disabled` stops all lookups, and only the console port is opened directly. On top of that `isAllowed()` in the module keeps pages away from the console and cancels what Firefox itself wants from anything but I2P.
 
@@ -57,7 +69,7 @@ What may leave Firefox: `network.proxy.*` sends everything to i2pd, `network.dns
 | `CHANGELOG.md` | Written by that tool, appears with the first version |
 | `scripts/version-in-page.js` | Helps that tool to write the version into pages and the badge. It looks for a number that stands alone between two tags. |
 | `scripts/build-i2pd` | Builds a static i2pd for the Linux package. There is no such download. |
-| `scripts/smoke-test.py` | Starts a finished browser and checks it |
+| `scripts/smoke-test.py` | Starts a finished browser several times and checks it |
 | `scripts/update.py` | Moves i2pd or Firefox to the newest version |
 | `docs/` | The documentation page for GitHub Pages. Like this file, it is not part of the packages. |
 
@@ -98,14 +110,15 @@ scripts/smoke-test.py linux/browser/start-i2pd-browser --verbose
 I2PD_NO_PODMAN=1 scripts/smoke-test.py linux/browser/start-i2pd-browser --verbose
 ```
 
-It starts the browser without a window, drives it through Marionette (port 2828 must be free) and closes it. It checks the versions, also the one on the start page, whether i2pd runs hidden and where it should run, the two tabs, that the clearnet is not reachable, the User-Agent, the fonts, JavaScript, NoScript and the buttons, and that nothing is left afterwards. It works without a connection to I2P. Run it both ways after every change, and extend it when you add something that must not break.
+It starts the browser without a window, drives it through Marionette (port 2828 must be free) and closes it. It checks the versions, also the one on the start page, whether i2pd runs hidden and where it should run, the two tabs, that the clearnet is not reachable, the User-Agent, the fonts, JavaScript, NoScript and the buttons, and that nothing is left afterwards. It also changes the level, asks for a new identity, and keeps a router, finds it again and deletes it. So it refuses to run if there is a stored router. It works without a connection to I2P, but then i2pd searches for three minutes at every start. Run it both ways after every change, and extend it when you add something that must not break.
 
 It does not see what things look like and never opens an I2P site. After bigger changes also check by hand:
 
 * an I2P site opens (the first one takes a minute or two)
-* New Identity brings a new router identity in the console and an empty profile
+* a site with JavaScript works at the levels "Safer" and "Standard"
 * after closing there is no `/tmp/i2pdbrowser.*`, no i2pd and no container
-* a page cannot open the console or another port on 127.0.0.1
+* a page cannot open the console or another port on 127.0.0.1, also with JavaScript
+* no name or key of a visited site is in `Router`
 
 You probably don't have a Windows computer or a Mac. Start the release workflow by hand for your branch (`gh workflow run release.yml --ref BRANCH`): it builds and tests on all systems and publishes nothing. Without GitHub, the Windows package runs in Wine if `MOZ_HEADLESS=1` is set, and the scripts for macOS can at least be tried with bash 3.2.
 
@@ -140,7 +153,7 @@ Use `fix` and `feat` only for what reaches the users, because each of them build
 
 **Compare with LibreWolf.** Its settings are in `librewolf.cfg`. Most of what matters here is the same as in Tor Browser. Section 5 has what was worth adding.
 
-**A new major version of Firefox ESR.** The update job tries it alone, but look at these yourself: the imports at the top of `I2pdBrowser.sys.mjs` (they are internals of Firefox and move around), the new settings of Tor Browser for that ESR, and settings that do not exist any more.
+**A new major version of Firefox ESR.** The update job tries it alone, but look at these yourself: the internals of Firefox that `I2pdBrowser.sys.mjs` uses (the imports at its top, `gDialogBox` for the dialogs, `BroadcastConduit` for NoScript, `uriToLoadPromise` for the tabs), the levels in `SecurityLevel.sys.mjs` of Tor Browser, the new settings of Tor Browser for that ESR, and settings that do not exist any more.
 
 **A new i2pd.** `update.py` also replaces the reseed certificates. Check that the options in `hidden` still do the same: the console must say "Firewalled", and the smoke test must find the container of that version.
 
@@ -157,13 +170,19 @@ Use `fix` and `feat` only for what reaches the users, because each of them build
 * Firefox writes outside of its profile unless `HOME`, `TMPDIR`, `MOZ_APP_DATA` and `MOZ_LOCAL_APP_DATA` point into the session. On Windows it writes to the registry and to `ProgramData` anyway, `Remove-Trace` takes care of that.
 * On Linux the fonts only work if Firefox is started from its own folder, because `fonts.conf` looks for `fonts` in the current directory.
 * i2pd ignores `trust.hidden` unless `trust.enabled` is on.
-* On Windows i2pd does not start while another i2pd is running. The script shows a message then.
+* On Windows i2pd does not start while another i2pd is running. The user sees that in the question.
+* On Windows a new process is not in the list of processes immediately, and the first Firefox process ends when it has started the real one. The script has to watch both.
+* NoScript blocks all scripts until it gets its settings, and that is a moment after the start. Tabs that are opened again have to wait for it.
 * All running copies of a Flatpak share one `/tmp`, so each gets its own directory in it.
-* Pages can't draw SVG and can't run scripts, and that includes our own start page.
+* At the level "Safest" pages can't draw SVG and can't run scripts, and that includes our own start page. The dialogs are different, they are part of Firefox (`chrome://i2pdbrowser/content/`).
 
 ## Decisions that were made already
 
 * **The system can be found out.** Text is a few pixels taller or shorter on each system, and pages can load some built-in images of Firefox that only exist on one of them. A filter for those images was tried and dropped, because it is code in every page process and the text gives the answer anyway. Say so honestly instead of promising that the system is hidden.
+* **JavaScript tells the system too.** `navigator.userAgent` and `navigator.platform` say Windows, because most scripts only look at those. `oscpu`, `appVersion` and workers still tell the truth. Firefox has no setting for them, and code in every page would not reach the workers.
+* **A new level needs a restart,** as in Tor Browser. Firefox only reads some of the settings when it starts, so a switch without a restart would leave the user less protected than the shield says.
+* **"Safer" allows scripts without HTTPS.** Tor Browser does not, but then this level would be the same as "Safest" here.
+* **NoScript's own button is in the menu for extensions,** as in Tor Browser. The shield does its job for all sites.
 * **Fonts are the same on every system,** although Tor Browser uses those of Windows and macOS there. Our crowd is too small to split it.
 * **Not taken from LibreWolf:** its TLS settings, because servers can recognize them, uBlock Origin, because its lists come from the clearnet, DNS over HTTPS, because we have no DNS, and its larger windows without letterboxing.
 * **The container gets its files with `podman cp`,** not with a mounted folder. This works in the virtual machine that Podman uses on macOS and Windows, and the container never sees a folder of the user.

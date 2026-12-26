@@ -10,6 +10,9 @@
 
 COMMAND is what the user starts, for example linux/browser/start-i2pd-browser. If there is
 Podman, i2pd must run in its container, unless I2PD_NO_PODMAN is set.
+
+The browser is started three times: with a router that is kept, with the same router again,
+and to delete it. In between comes a new identity, which must have another router.
 """
 
 import glob
@@ -25,7 +28,37 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-CHECK = """
+DIALOG = """
+const done = arguments[0];
+const dialog = window.gDialogBox?.dialog?.frameContentWindow?.document;
+if (dialog?.readyState != "complete") {
+  return done(null);
+}
+"""
+
+# If i2pd did not start, the browser asks again and shows why
+ROUTER = r"""
+const done = arguments[0];
+const dialog = window.gDialogBox?.dialog?.frameContentWindow?.document;
+const problem = dialog?.getElementById("problem")?.textContent;
+if (problem) {
+  return done({ problem });
+}
+const console = `http://127.0.0.1:${Services.env.get("I2PDBROWSER_CONSOLE_PORT")}/`;
+fetch(console, { cache: "no-store" })
+  .then(answer => answer.text())
+  .then(page => page.match(/<b>Router Ident:<\/b>\s*([^<]+)/)[1])
+  .then(done, () => done(null));
+"""
+
+SCRIPT = """
+const done = arguments[0];
+const page = "data:text/html,<title>off</title><script>document.title = 'on'</script>";
+const tab = gBrowser.addTrustedTab(page);
+setTimeout(() => done(tab.linkedBrowser.contentTitle == "on"), 3000);
+"""
+
+CHECK = r"""
 const done = arguments[0];
 const console = `http://127.0.0.1:${Services.env.get("I2PDBROWSER_CONSOLE_PORT")}/`;
 const { AddonManager } = ChromeUtils.importESModule(
@@ -65,11 +98,12 @@ Services.obs.addObserver(subject => {
     clearnet: tab.linkedBrowser.contentTitle,
     direct: Services.prefs.getStringPref("network.proxy.no_proxies_on"),
     userAgent,
+    platform: tab.linkedBrowser.browsingContext.customPlatform,
     otherFonts: fonts.filter(font => !ownFonts.concat(generic).includes(font)),
     missingFonts: ownFonts.filter(font => !fonts.includes(font)),
     javascript: Services.prefs.getBoolPref("javascript.enabled"),
     noscript: (await AddonManager.getAddonByID("{73a6fe31-595d-460b-a920-fcc0f8843232}"))?.isActive,
-    buttons: ["i2pd-new-identity", "i2pd-console"].every(id =>
+    buttons: ["i2pd-security-level", "i2pd-new-identity", "i2pd-console"].every(id =>
       document.querySelector(`#nav-bar #${id}`)
     ),
     console,
@@ -111,6 +145,29 @@ class Browser:
         parameters = {"script": script, "args": [], "sandbox": "system"}
         return self.send("WebDriver:ExecuteAsyncScript", parameters)["value"]
 
+    def dialog(self, script="done(true)"):
+        """Runs a script in the dialog that is open, once there is one"""
+        return wait_for("dialog", 1, lambda: self.run(DIALOG + script))
+
+    def choose(self, value):
+        self.dialog(
+            f"dialog.querySelector('[value={value}]').click();"
+            "setTimeout(() => dialog.querySelector('.primary').click(), 100); done(true);"
+        )
+
+    def press(self, button):
+        self.run(f"setTimeout(() => {button}.click(), 100); arguments[0]();")
+
+    def quit(self):
+        self.run("arguments[0](); Services.startup.quit(Ci.nsIAppStartup.eForceQuit);")
+
+    def wait_for_end(self):
+        try:
+            while self.connection.recv(65536):
+                pass
+        except ConnectionError:
+            pass
+
 
 def wait_for(what, minutes, attempt):
     """Repeats attempt until it returns something"""
@@ -133,51 +190,109 @@ def leftovers():
     return [found for folder in folders for found in glob.glob(folder)]
 
 
-def main():
-    before = leftovers()
-    command = [os.path.normpath(sys.argv[1]), *sys.argv[2:]]
-    command += ["-marionette", "-remote-allow-system-access"]
-    process = subprocess.Popen(command, env={**os.environ, "MOZ_HEADLESS": "1"})
-    browser = wait_for("browser", 5, Browser)
-
-    # i2pd opens its console after it has looked for other routers, found or not
-    result = {}
-    def is_ready():
-        result.update(browser.run(CHECK))
-        return "firefox" in result
-    wait_for("i2pd console", 8, is_ready)
-
-    version = lambda name: (ROOT / name).read_text().strip()
-    firefox = version("FIREFOX_VERSION").removesuffix("esr")
-    major = firefox.split(".")[0]
-    expected = {
-        "version": json.loads((ROOT / "package.json").read_text())["version"],
-        "firefox": firefox,
-        "i2pd": version("I2PD_VERSION"),
-        "container": bool(shutil.which("podman")) and not os.environ.get("I2PD_NO_PODMAN"),
-        "hidden": True,
-        "pages": ["resource://i2pdbrowser/home.html", result["console"]],
-        "clearnet": "I2Pd HTTP proxy",
-        "direct": result["console"].removeprefix("http://").rstrip("/"),
-        "userAgent": f"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:{major}.0) Gecko/20100101 Firefox/{major}.0",
-        "otherFonts": [],
-        "missingFonts": [],
-        "javascript": False,
-        "noscript": True,
-        "buttons": True,
-    }
+class Test:
+    browser = None
     failed = False
-    for name, value in expected.items():
-        correct = result.get(name) == value
-        failed |= not correct
-        print("ok    " if correct else "FAILED", name, result.get(name), flush=True)
 
-    browser.run("arguments[0](); Services.startup.quit(Ci.nsIAppStartup.eForceQuit);")
-    wait_for("end of the browser", 2, lambda: process.poll() is not None)
-    wait_for("deletion of all data", 1, lambda: leftovers() == before)
-    print("ok     nothing left behind")
-    sys.exit(failed)
+    def check(self, name, value, expected):
+        correct = value == expected
+        self.failed |= not correct
+        print("ok    " if correct else "FAILED", name, value, flush=True)
+
+    def start(self):
+        self.before = leftovers()
+        command = [os.path.normpath(sys.argv[1]), *sys.argv[2:]]
+        # These also work after a restart of the browser, options would not
+        remote = {"MOZ_MARIONETTE": "1", "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS": "1"}
+        self.process = subprocess.Popen(command, env={**os.environ, **remote, "MOZ_HEADLESS": "1"})
+        self.browser = wait_for("browser", 5, Browser)
+
+    def wait_for_restart(self):
+        self.browser.wait_for_end()
+        self.browser = wait_for("browser after a restart", 5, Browser)
+
+    def quit(self):
+        self.browser.quit()
+        wait_for("end of the browser", 2, lambda: self.process.poll() is not None)
+        wait_for("deletion of all data", 1, lambda: leftovers() == self.before)
+
+    def router(self):
+        """The identity of the router, once i2pd runs"""
+        # i2pd opens its console after it has looked for other routers, found or not
+        router = wait_for("i2pd console", 8, lambda: self.browser.run(ROUTER))
+        if isinstance(router, dict):
+            sys.exit(f"FAILED i2pd: {router['problem']}")
+        return router
+
+    def run(self):
+        self.start()
+        browser = self.browser
+        folder = browser.run("arguments[0](Services.env.get('I2PDBROWSER_STORED_ROUTER'))")
+        if os.path.exists(os.path.join(folder, "router.keys")):
+            sys.exit(f"This test deletes the stored router in {folder}. Move it away first.")
+        early = browser.dialog() and browser.run(ROUTER)
+        self.check("i2pd runs before the user has decided", bool(early), False)
+        browser.choose("stored")
+        router = self.router()
+        self.check_session(browser.run(CHECK))
+
+        browser.press("document.getElementById('i2pd-security-level')")
+        browser.choose("standard")
+        self.wait_for_restart()
+        self.check("JavaScript at the level standard", self.browser.run(SCRIPT), True)
+        self.check("same router at another level", self.router() == router, True)
+
+        self.browser.press("document.getElementById('i2pd-new-identity')")
+        time.sleep(2)
+        self.browser.send("WebDriver:AcceptAlert", {})
+        self.wait_for_restart()
+        self.check("JavaScript with a new identity", self.browser.run(SCRIPT), False)
+        self.check("same router with a new identity", self.router() == router, False)
+        self.quit()
+        print("ok     nothing left behind")
+
+        self.start()
+        self.browser.choose("stored")
+        self.check("stored router is the same", self.router() == router, True)
+        self.quit()
+
+        self.start()
+        self.browser.dialog("dialog.getElementById('delete').click(); done(true);")
+        wait_for("deletion of the stored router", 1, lambda: not os.path.exists(folder))
+        print("ok     stored router deleted")
+        self.quit()
+
+    def check_session(self, result):
+        version = lambda name: (ROOT / name).read_text().strip()
+        firefox = version("FIREFOX_VERSION").removesuffix("esr")
+        major = firefox.split(".")[0]
+        expected = {
+            "version": json.loads((ROOT / "package.json").read_text())["version"],
+            "firefox": firefox,
+            "i2pd": version("I2PD_VERSION"),
+            "container": bool(shutil.which("podman")) and not os.environ.get("I2PD_NO_PODMAN"),
+            "hidden": True,
+            "pages": ["resource://i2pdbrowser/home.html", result["console"]],
+            "clearnet": "I2Pd HTTP proxy",
+            "direct": result["console"].removeprefix("http://").rstrip("/"),
+            "userAgent": f"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:{major}.0) Gecko/20100101 Firefox/{major}.0",
+            "platform": "Win32",
+            "otherFonts": [],
+            "missingFonts": [],
+            "javascript": False,
+            "noscript": True,
+            "buttons": True,
+        }
+        for name, value in expected.items():
+            self.check(name, result.get(name), value)
 
 
 if __name__ == "__main__":
-    main()
+    test = Test()
+    try:
+        test.run()
+    except BaseException:
+        if test.browser:
+            test.browser.quit()
+        raise
+    sys.exit(test.failed)

@@ -6,10 +6,14 @@
 
 # Starts and stops the i2pd of the browser. Called by the browser start script.
 #
-#   i2pd start DIR PROXY_PORT CONSOLE_PORT
+#   i2pd start DIR PROXY_PORT CONSOLE_PORT [STORE]
 #   i2pd stop DIR
+#   i2pd clean DIR    stop what is left of a session that crashed
 #
-# DIR is the temporary directory of the session, everything i2pd writes goes there.
+# DIR is the temporary directory of the session, everything i2pd writes goes there. With
+# STORE, the router is taken from this directory and put back there at the end. What is
+# printed when the start fails is shown to the user.
+#
 # If Podman is available, i2pd runs in its official container. Otherwise it runs as
 # a normal process. Set I2PD_NO_PODMAN=1 to never use Podman.
 
@@ -18,6 +22,7 @@ cd "$(dirname "$0")" || exit 1
 dir=$2
 proxy_port=$3
 console_port=$4
+store=$5
 name=$(basename "$dir")
 
 # Keep the router hidden: it is not listed in the network database, publishes no
@@ -26,6 +31,53 @@ hidden="--notransit --upnp.enabled=false
 	--trust.enabled=true --trust.hidden=true
 	--ntcp2.published=false --ssu2.published=false
 	--ssu2.firewalled4=true --ssu2.firewalled6=true"
+
+# What belongs to a stored router: its keys, the other routers it knows and how well they
+# work. The address book and all other files stay out, because they tell which sites were
+# visited.
+router_files="router.keys router.info ntcp2.keys ssu2.keys netDb peerProfiles"
+
+# copy_router FROM TO
+copy_router() {
+	for file in $router_files; do
+		[ ! -e "$1/$file" ] || cp -R "$1/$file" "$2" || return
+	done
+}
+
+# Take the router from STORE. It can only run once at the same time.
+load_router() {
+	mkdir -p "$store" && chmod 700 "$store" || {
+		echo "Can't write to $store"
+		return 1
+	}
+	for i in 1 2 3 4 5 6 7 8 9 10; do
+		user=$(cat "$store/in-use" 2>/dev/null)
+		if [ ! -d "$user" ] || [ "$user" = "$dir" ]; then
+			echo "$dir" > "$store/in-use"
+			echo "$store" > "$dir/store"
+			copy_router "$store" "$dir/i2pd" && return
+			echo "The stored router could not be read."
+			return 1
+		fi
+		sleep 1 # it may be about to end
+	done
+	echo "The stored router is already running, in another window of this browser."
+	return 1
+}
+
+# Put it back. The old files stay until all new ones are there.
+save_router() {
+	store=$(cat "$dir/store")
+	rm -rf "$store/new"
+	mkdir "$store/new" && copy_router "$dir/i2pd" "$store/new" || return
+	for file in $router_files; do
+		[ -e "$store/new/$file" ] || continue
+		rm -rf "${store:?}/$file"
+		mv "$store/new/$file" "$store"
+	done
+	rmdir "$store/new"
+	rm "$store/in-use"
+}
 
 has_podman() {
 	[ -z "$I2PD_NO_PODMAN" ] && command -v podman && podman info
@@ -39,7 +91,8 @@ start_podman() {
 		--tmpfs /home/i2pd/data:rw,mode=1777 \
 		-p "127.0.0.1:$proxy_port:4444" -p "127.0.0.1:$console_port:7070" \
 		--entrypoint /bin/sh \
-		"docker.io/purplei2p/i2pd:release-$(cat I2PD_VERSION)" /bundle/container.sh \
+		"docker.io/purplei2p/i2pd:release-$(cat I2PD_VERSION)" \
+		/bundle/container.sh ${store:+keep} \
 		--httpproxy.address=0.0.0.0 --http.address=0.0.0.0 --http.hostname=127.0.0.1 \
 		$hidden &&
 	podman cp "$dir/i2pd" "$name:/bundle" &&
@@ -58,6 +111,18 @@ is_reachable() {
 	return 1
 }
 
+stop_podman() {
+	if [ -f "$dir/store" ]; then
+		# The data would be gone with the container, so end only i2pd before
+		podman exec "$name" /bin/sh /bundle/container.sh stop
+		podman cp "$name:/home/i2pd/data/." "$dir/i2pd"
+		find "$dir/i2pd" -type l -exec rm {} + # links could lead out of the directory
+		podman kill "$name"
+	else
+		podman stop -t 5 "$name"
+	fi
+} >/dev/null 2>&1
+
 start_process() {
 	case $(uname -sm) in
 		Darwin*) i2pd=./i2pd-osx ;;
@@ -67,10 +132,14 @@ start_process() {
 	esac
 	[ -x "$i2pd" ] || i2pd=$(command -v i2pd) || {
 		# Podman was there when the browser was built, but not any more
-		../build/build --i2pd-only && [ -x "$i2pd" ] || return 1
+		../build/build --i2pd-only >&2 && [ -x "$i2pd" ] || {
+			echo "i2pd is missing and could not be downloaded."
+			return 1
+		}
 	}
 	if [ "$(uname -sm)" = "Darwin arm64" ] && ! "$i2pd" --version >/dev/null 2>&1; then
-		echo "i2pd needs Rosetta on this Mac. Install it with: softwareupdate --install-rosetta"
+		echo "i2pd needs Rosetta on this Mac. Install it with:"
+		echo "softwareupdate --install-rosetta"
 		return 1
 	fi
 	cp -R certificates "$dir/i2pd"
@@ -78,6 +147,11 @@ start_process() {
 		--httpproxy.port="$proxy_port" --http.port="$console_port" \
 		$hidden >/dev/null 2>&1 &
 	echo $! > "$dir/i2pd.pid"
+	sleep 1
+	kill -0 $! 2>/dev/null || {
+		echo "i2pd ended right after the start."
+		return 1
+	}
 }
 
 stop_process() {
@@ -90,22 +164,38 @@ stop_process() {
 	kill -9 "$pid"
 } 2>/dev/null
 
+# After a crash the number in the file may belong to another program by now
+is_running() {
+	if [ -f "$dir/i2pd.pid" ]; then
+		ps -o args= -p "$(cat "$dir/i2pd.pid")" | grep -qF -- "--datadir=$dir/i2pd"
+	else
+		podman container exists "$name"
+	fi
+} 2>/dev/null
+
 case $1 in
 	start)
+		rm -rf "$dir/i2pd" "$dir/i2pd.pid" "$dir/store" # from an attempt that failed
 		mkdir "$dir/i2pd" &&
 		cp -R i2pd.conf tunnels.conf tunnels.d addressbook container.sh "$dir/i2pd" || exit 1
+		[ -z "$store" ] || load_router || exit 1
 		if has_podman; then
 			start_podman >/dev/null && exit
-			echo "Podman could not start i2pd, running it as a normal process"
+			echo "Podman could not start i2pd, running it as a normal process" >&2
 			podman rm -f "$name" >/dev/null 2>&1
 		fi
 		start_process
 		;;
 	stop)
+		[ -d "$dir/i2pd" ] || exit # it was never started
 		if [ -f "$dir/i2pd.pid" ]; then
 			stop_process
 		else
-			podman stop -t 5 "$name" >/dev/null 2>&1
+			stop_podman
 		fi
+		[ ! -f "$dir/store" ] || save_router
+		;;
+	clean)
+		! is_running || ./i2pd stop "$dir"
 		;;
 esac

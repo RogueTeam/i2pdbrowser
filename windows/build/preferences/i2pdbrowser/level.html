@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome:">
+<title>Security level</title>
+<link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
+<link rel="stylesheet" href="dialog.css">
+<script src="level.js" defer></script>
+</head>
+<body>
+<form>
+  <h1>Security level</h1>
+
+  <label>
+    <input type="radio" name="level" value="safest">
+    <strong>Safest</strong>
+    <span>JavaScript, web fonts and SVG images are off. Audio and video only play after a
+    click. Every session starts like this.</span>
+  </label>
+
+  <label>
+    <input type="radio" name="level" value="safer">
+    <strong>Safer</strong>
+    <span>JavaScript runs, but slower and without the parts that are attacked most often.
+    Audio and video only play after a click.</span>
+  </label>
+
+  <label>
+    <input type="radio" name="level" value="standard">
+    <strong>Standard</strong>
+    <span>JavaScript and everything else is on. Sites work best like this, and they can find
+    out and attack the most.</span>
+  </label>
+
+  <p>The browser restarts for this and opens your tabs again. Logins and running downloads
+  are lost.</p>
+
+  <footer>
+    <button type="button" id="cancel">Cancel</button>
+    <button class="primary" disabled>Restart</button>
+  </footer>
+</form>
+</body>
+</html>

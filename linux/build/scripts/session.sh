@@ -6,8 +6,12 @@ tmp="${TMPDIR:-/tmp}"
 # These would lead Firefox to the home directory of the user
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 
-# Files that the user saves go next to the browser, if that is possible
-[ -w "$root" ] && export I2PDBROWSER_DOWNLOADS="$root/Downloads"
+# Files that the user saves go next to the browser, if that is possible, and so does the
+# router if the user wants to keep it
+if [ -w "$root" ]; then
+    export I2PDBROWSER_DOWNLOADS="$root/Downloads"
+    export I2PDBROWSER_STORED_ROUTER="$root/Router"
+fi
 
 # A random port that nobody uses. The range is below the ports that Linux and macOS
 # give to outgoing connections.
@@ -25,14 +29,32 @@ remove_old_sessions () {
     local old
     for old in "$tmp"/i2pdbrowser.*; do
         if [ -O "$old" ] && ! kill -0 "$(cat "$old/pid")"; then
+            "$root/i2pd/i2pd" clean "$old"
             rm -rf -- "$old"
         fi
     done
 } 2>/dev/null
 
-# One session: a fresh i2pd and a fresh profile. All they write goes into one
-# temporary directory that is deleted at the end. Succeeds if the user asked for a
-# new identity.
+# Starts i2pd when the user has chosen a router. Firefox asks for it and leaves the answer
+# in the file "router". Without this file it asks again and shows "problem".
+start_router () {
+    local store
+    until [ -e "$state/end" ]; do
+        if [ -e "$state/router" ]; then
+            store=
+            [ "$(cat "$state/router")" != stored ] || store="$I2PDBROWSER_STORED_ROUTER"
+            "$root/i2pd/i2pd" start "$state" "$I2PDBROWSER_PROXY_PORT" \
+                "$I2PDBROWSER_CONSOLE_PORT" "$store" > "$state/message" && return
+            mv "$state/message" "$state/problem"
+            rm "$state/router"
+        fi
+        sleep 0.2
+    done
+}
+
+# One session: i2pd and Firefox with an empty profile. All they write goes into one
+# temporary directory that is deleted at the end. Succeeds if the user asked for a new
+# identity.
 run_session () (
     browser=
     state="$(mktemp -d "$tmp/i2pdbrowser.XXXXXXXX")" || exit 1
@@ -41,6 +63,7 @@ run_session () (
     end_session () {
         trap '' HUP INT TERM
         [ -z "$browser" ] || kill "$browser" 2>/dev/null
+        touch "$state/end"
         wait # until i2pd has finished starting
         "$root/i2pd/i2pd" stop "$state"
         rm -rf -- "$state"
@@ -52,24 +75,36 @@ run_session () (
     I2PDBROWSER_PROXY_PORT="$(random_port)"
     I2PDBROWSER_CONSOLE_PORT="$(random_port)"
     export I2PDBROWSER_PROXY_PORT I2PDBROWSER_CONSOLE_PORT
-    "$root/i2pd/i2pd" start "$state" "$I2PDBROWSER_PROXY_PORT" "$I2PDBROWSER_CONSOLE_PORT" &
+    [ -z "$router" ] || echo "$router" > "$state/router"
+    start_router &
 
+    # The security level is only for this session. To change it, Firefox leaves a new one
+    # and ends.
     mkdir "$state/home" "$state/tmp"
-    cp -R data "$state/profile"
-    # The last two are for macOS, where Firefox does not look at HOME
-    HOME="$state/home" TMPDIR="$state/tmp" \
-        MOZ_APP_DATA="$state/home" MOZ_LOCAL_APP_DATA="$state/home" \
-        start_firefox -no-remote -profile "$state/profile" "$@" &
-    browser=$!
-    wait "$browser"
-    browser=
+    export I2PDBROWSER_SECURITY_LEVEL=safest
+    while [ -n "$I2PDBROWSER_SECURITY_LEVEL" ]; do
+        rm -rf "$state/profile"
+        cp -R data "$state/profile"
+        # The last two are for macOS, where Firefox does not look at HOME
+        HOME="$state/home" TMPDIR="$state/tmp" \
+            MOZ_APP_DATA="$state/home" MOZ_LOCAL_APP_DATA="$state/home" \
+            start_firefox -no-remote -profile "$state/profile" "$@" &
+        browser=$!
+        wait "$browser"
+        browser=
+        set -- # the addresses were only for the first start
+        I2PDBROWSER_SECURITY_LEVEL="$(cat "$state/security-level" 2>/dev/null)"
+        rm -f "$state/security-level"
+    done
 
-    [ -e "$state/profile/new-identity" ]
+    [ -e "$state/new-identity" ]
 )
 
 run_browser () {
     remove_old_sessions
+    router= # the user decides
     while run_session "$@"; do
-        set -- # the addresses were only for the first session
+        router=fresh # a new identity, so never the stored one
+        set --
     done
 }

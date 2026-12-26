@@ -25,8 +25,10 @@ I2P hides where you are. But a site can also recognize you by your browser: by y
 
 ## What it does
 
-* **Everybody wears the same mask.** Most settings are the ones of Tor Browser at its safest level, with some of LibreWolf on top. JavaScript is always off, and even the fonts are the same for everybody.
-* **Every start is the first one.** You get a new I2P identity and an empty profile. The *New Identity* button does the same at any time.
+* **Everybody wears the same mask.** Most settings are the ones of Tor Browser, with some of LibreWolf on top. Even the fonts are the same for everybody.
+* **No JavaScript, unless you ask for it.** The shield in the toolbar has the three security levels of Tor Browser. Every session starts with the safest one.
+* **Every start is the first one.** You get an empty profile and a new I2P identity. The *New Identity* button does the same at any time.
+* **Keep your router, if you want.** At the start you can choose one that stays in the folder of the browser and connects faster. Everything else is still deleted.
 * **The router keeps quiet.** It runs hidden, on random ports, and carries no traffic for others. If you already use i2pd, yours is left alone.
 * **Podman, if you have it.** Then i2pd runs in its official container and cannot see your files. Otherwise it runs as a normal program.
 * **It stays current.** New versions of Firefox and i2pd are tested and released automatically.
@@ -42,9 +44,9 @@ Get the package for your system from the [releases](../../releases), unpack it a
 * **Windows 10 or newer:** `StartI2PdBrowser.bat`
 * **Flatpak:** install the file with `flatpak install` and start *I2Pd Browser* from the menu.
 
-i2pd starts from scratch every time, so the first page takes a minute or two.
+The first page takes a minute or two, because i2pd has to find its way into the network.
 
-The browser does not update itself, get the new package for that. Files that you have saved are in the folder `Downloads` of the old one.
+The browser does not update itself, get the new package for that. What you have saved is in the folders `Downloads` and `Router` of the old one.
 
 To build it yourself, see the folders [linux](linux), [macos](macos), [windows](windows) and [flatpak](flatpak).
 

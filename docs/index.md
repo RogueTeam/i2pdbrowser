@@ -16,7 +16,7 @@ I2P hides where you are. But a site can also recognize you by your browser: by y
 
 * **Easy to start.** Nobody should have to learn about tunnels and proxies to open an I2P site.
 * **Nobody stands out.** All users look the same, so a site cannot tell them apart or notice who comes back.
-* **Nothing stays.** Every session starts empty and is deleted at the end.
+* **Nothing stays.** Every session starts empty and is deleted at the end. Only the router can stay, if you want that.
 * **Nothing gets past I2P.** No request takes another way, not even by mistake.
 * **Always current.** The browser uses the original Firefox and i2pd and picks up new versions of both every day.
 
@@ -26,15 +26,39 @@ It is made for I2P and nothing else. For the normal web, use Tor Browser or Libr
 
 1. **A folder for the session.** The start script makes a temporary folder and picks two random ports for i2pd. Everything that i2pd and Firefox write goes into this folder.
 
-2. **Its own i2pd.** The router starts with no data at all, so it has a new I2P identity every time. It runs hidden: it is not in the public list of routers, opens no port on your home router and carries no traffic for others. If you already use i2pd, yours is left alone.
+2. **Your choice.** The browser asks which router it should use: a fresh one or [one that is kept](#a-router-that-stays). Nothing connects to I2P before that.
 
-3. **A new Firefox profile.** Firefox sends everything to the port of this i2pd. It never looks up a name anywhere else, and the only address it opens directly is the console of i2pd. Sites cannot reach that console, or anything else on your computer.
+3. **Its own i2pd.** The router runs hidden: it is not in the public list of routers, opens no port on your home router and carries no traffic for others. If you already use i2pd, yours is left alone.
 
-4. **The first page.** i2pd has to find other routers first, so this takes a minute or two. Later ones are faster. The second tab shows how far i2pd is.
+4. **A new Firefox profile.** Firefox sends everything to the port of this i2pd. It never looks up a name anywhere else, and the only address it opens directly is the console of i2pd. Sites cannot reach that console, or anything else on your computer.
 
-5. **The end.** When you close the browser, i2pd is stopped and the folder is deleted. Only the files that you saved stay. The **New Identity** button, the flame in the toolbar, does the same and then starts again.
+5. **The first page.** i2pd has to find other routers first, so this takes a minute or two. Later ones are faster. The second tab shows how far i2pd is.
+
+6. **The end.** When you close the browser, i2pd is stopped and the folder is deleted. Only the files that you saved stay. The **New Identity** button, the flame in the toolbar, does the same and then starts again with a fresh router.
 
 If your computer has Podman, i2pd runs in its official container. There it cannot see your files, has no rights and keeps its data in memory. Without Podman it runs as a normal program. You don't have to choose or install anything.
+
+## JavaScript
+
+Every session starts without JavaScript. Many sites in I2P work without it. If one doesn't, click on the shield in the toolbar and choose another level:
+
+| Level | What it means |
+| --- | --- |
+| Safest | JavaScript, web fonts and SVG images are off. Audio and video only play after a click. |
+| Safer | JavaScript runs, but slower and without the parts that are attacked most often. Audio and video only play after a click. |
+| Standard | Everything is on. |
+
+The browser restarts for this, because some of these settings only work from the start. Your router keeps running and your tabs are opened again, but you are logged out everywhere. The level counts for all sites and is not stored. When you close the browser or use New Identity, it is Safest again.
+
+These are the levels of Tor Browser, with one difference. There, Safer only allows JavaScript on sites with HTTPS. In I2P hardly any site has that, and it isn't needed, because I2P encrypts everything itself.
+
+## A router that stays
+
+A fresh router knows nobody and is known by nobody. That is the safest choice, and the default. If you use the browser often, you can keep the router instead. It connects faster, because it still knows other routers and how well they work.
+
+It is stored in the folder `Router` next to the browser. The Flatpak has its own place for it, `~/.var/app/website.i2pd.i2pdbrowser/data/router`. The folder has the keys of the router and its list of other routers. It has no addresses of sites that you have opened, no cookies and nothing else from Firefox.
+
+Sites can't recognize you by it, because they see a new I2P address in every session. Other routers can recognize it, even if you use it at another place. Start fresh if nobody should notice that. To get rid of the router, use the button in the question at the start, or delete the folder.
 
 ## What a site sees
 
@@ -45,14 +69,16 @@ If your computer has Podman, i2pd runs in its official container. There it canno
 | Your fonts | The fonts that come with the browser, never the ones you have |
 | Your window | A rounded size that many others have too |
 | Your language | English |
-| Your clock, screen or graphics card | Nothing. A site would need JavaScript to ask, and JavaScript is off. |
+| Your clock, screen or graphics card | Nothing, because it needs JavaScript to ask. If that is on, it gets the time of Iceland, a screen as large as the page, and a graphics card called "Mozilla". |
 | Your last visit | Nothing. The cookies are gone. |
 
 To check this, we opened the same page on two Linux setups with a different distribution, theme, language, screen and other fonts, and compared 145 things that a site can measure without JavaScript. In a normal Firefox, 39 of them were the same. In this browser it was 143, and the other two are the height of the window, which depends on the screen.
 
+With JavaScript on, at the level Standard, we compared 148 values that scripts use to recognize people. 138 were the same. Five show the height of the window, and the other five are different at every visit, even on the same computer.
+
 ## Where the settings come from
 
-* **Tor Browser** is the model for most of them. The browser always uses its safest level, where JavaScript, SVG images and web fonts are off. The protection against fingerprinting, the window sizes and the fonts are the ones of Tor Browser too.
+* **Tor Browser** is the model for most of them. Its three security levels are here too, and every session starts with the safest one. The protection against fingerprinting, the window sizes and the fonts are the ones of Tor Browser too.
 * **LibreWolf** adds a few things on top. Sites get no reports about what the browser has blocked, none of them starts with special permissions, and nothing plays by itself.
 * **I2P** needs some of its own. There are no name lookups and no WebRTC, and what Firefox likes to load in the background is blocked.
 
@@ -60,9 +86,9 @@ To check this, we opened the same page on two Linux setups with a different dist
 
 ## What it cannot do
 
-* Sites that need JavaScript don't work.
+* JavaScript makes attacks easier, and a site can find out more about you with it. Only turn it on when you need it.
 * All sites that you open in one session see the same I2P address. Use New Identity between things that nobody should connect.
-* A site that measures how text is drawn can find out if you use Windows, macOS or Linux.
+* A site that measures how text is drawn can find out if you use Windows, macOS or Linux. With JavaScript it can simply ask.
 * Your internet provider can see that you use I2P, but not what for.
 * A file that you open in another program can give you away, because that program doesn't use I2P.
 * On Windows, Firefox also writes a few things outside of its folder. The browser removes them at the end, but Windows itself may remember that a program was started.
@@ -73,7 +99,7 @@ To check this, we opened the same page on two Linux setups with a different dist
 
 A job looks for new versions of i2pd and Firefox every day. It builds the browser with them, starts it and checks that everything still works: the settings, the fonts, the hidden router, and that nothing is left after closing. If so, there is a new release for all systems, with a list of what has changed.
 
-The browser does not update itself. Download the new version, and take your files from the folder `Downloads` of the old one.
+The browser does not update itself. Download the new version, and take the folders `Downloads` and `Router` from the old one, if you have used them.
 
 ## Build it yourself
 
@@ -83,7 +109,7 @@ The browser does not update itself. Download the new version, and take your file
 
 This downloads Firefox, the fonts and, if you need it, i2pd. The folders of the systems have more details, and `flatpak` shows how to make a Flatpak.
 
-If you want to check what the browser does, start with these files. `session.sh` and, on Windows, `start.ps1` run a session from the first folder to the last deleted file. `i2pdbrowser.cfg` has all the settings, with the reasons. `I2pdBrowser.sys.mjs` is all that was added to Firefox: the start page, the two buttons and a filter for requests.
+If you want to check what the browser does, start with these files. `session.sh` and, on Windows, `start.ps1` run a session from the first folder to the last deleted file. `i2pdbrowser.cfg` has all the settings, with the reasons. `I2pdBrowser.sys.mjs` is all that was added to Firefox: the start page, two questions, three buttons and a filter for requests.
 
 ## Donate
 

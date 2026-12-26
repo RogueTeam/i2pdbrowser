@@ -69,6 +69,7 @@ check "$file" "mac/$language/$file"
 echo "Checksum correct."
 
 echo "Attaching image and copying files..."
+mkdir -p dmg
 hdiutil attach -nobrowse -readonly -mountpoint "$PWD/dmg" "$file" || fail "Can't open $file"
 rm -rf ../FirefoxESR.app ../data
 cp -R dmg/Firefox.app ../FirefoxESR.app
@@ -76,6 +77,7 @@ mkdir ../data
 
 echo "Detaching image and removing image file..."
 hdiutil detach "$PWD/dmg"
+rmdir dmg
 rm "$file"
 
 # Deleting some not needed files

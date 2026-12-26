@@ -15,9 +15,9 @@
     </p>
     <ul>
       <li>Privacy settings from Tor Browser and LibreWolf, so that all users look alike</li>
-      <li>JavaScript is always off</li>
+      <li>JavaScript is off, and can be turned on until the browser is closed</li>
       <li>i2pd is hidden and carries no traffic for others</li>
-      <li>Every start uses a new I2P identity, and closing the browser deletes all data</li>
+      <li>Closing the browser deletes all data, only the router can be kept</li>
     </ul>
   </description>
   <launchable type="desktop-id">website.i2pd.i2pdbrowser.desktop</launchable>
