@@ -130,13 +130,14 @@ start_process() {
 		*aarch64 | *arm64) i2pd=./i2pd-arm64 ;;
 		*) i2pd=./i2pd-i386 ;;
 	esac
-	[ -x "$i2pd" ] || i2pd=$(command -v i2pd) || {
+	if [ ! -x "$i2pd" ] && ! command -v i2pd >/dev/null; then
 		# Podman was there when the browser was built, but not any more
-		../build/build --i2pd-only >&2 && [ -x "$i2pd" ] || {
+		./get-i2pd >&2 && [ -x "$i2pd" ] || {
 			echo "i2pd is missing and could not be downloaded."
 			return 1
 		}
-	}
+	fi
+	[ -x "$i2pd" ] || i2pd=i2pd # the installed one
 	if [ "$(uname -sm)" = "Darwin arm64" ] && ! "$i2pd" --version >/dev/null 2>&1; then
 		echo "i2pd needs Rosetta on this Mac. Install it with:"
 		echo "softwareupdate --install-rosetta"

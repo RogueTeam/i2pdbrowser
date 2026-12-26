@@ -4,11 +4,12 @@
 # This file is part of Purple I2P project and licensed under BSD3
 # See full license text in LICENSE file at top of project tree
 
-# Prepares the browser in the directory above this one.
+# Puts the finished browser into out/linux: Firefox, i2pd, what all systems have in common
+# and what is only for Linux. Downloads and Router stay there from the build before.
 #   build              get Firefox and, if it is needed, i2pd
 #   build --i2pd-only  get only i2pd
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/../.." && mkdir -p out/linux && cd out/linux || exit 1
 
 version=$(cat ../../FIREFOX_VERSION)
 i2pdversion=$(cat ../../I2PD_VERSION)
@@ -45,9 +46,9 @@ get_i2pd() {
 	url="https://github.com/PurpleI2P/i2pd/releases/download/$i2pdversion"
 
 	echo "Downloading i2pd..."
-	rm -rf ../i2pd/files
-	mkdir ../i2pd/files
-	cd ../i2pd/files || exit 1
+	rm -rf i2pd/files
+	mkdir i2pd/files
+	cd i2pd/files || exit 1
 	download SHA512SUMS "$url/SHA512SUMS"
 	# A release has one package for every distribution or a single one for all of them
 	package=$(grep -o "i2pd_$i2pdversion\(-1${codename}1\|_linux-all\)_$arch\.deb$" SHA512SUMS | tail -n 1)
@@ -66,17 +67,15 @@ get_i2pd() {
 	rm ./*.deb SHA512SUMS
 	cd - >/dev/null || exit 1
 
-	cat > "../i2pd/i2pd-$arch" <<-'EOF'
+	cat > "i2pd/i2pd-$arch" <<-'EOF'
 		#!/bin/sh
 		files="$(dirname "$0")/files"
 		LD_LIBRARY_PATH="$(echo "$files"/usr/lib/*-linux-gnu*)" exec "$files/usr/bin/i2pd" "$@"
 	EOF
-	chmod +x "../i2pd/i2pd-$arch"
+	chmod +x "i2pd/i2pd-$arch"
 }
 
 command -v curl >/dev/null || fail "'cURL' does not seem to be installed. The script needs it!"
-
-cp ../../I2PD_VERSION ../i2pd/
 
 if [ "$1" = "--i2pd-only" ]; then
 	get_i2pd
@@ -109,24 +108,26 @@ echo "Checksum correct."
 echo "Extracting archive, please wait..."
 tar xf "$file" || fail "Can't extract $file"
 rm "$file"
-rm -rf ../browser
-mv $application ../browser
-mkdir ../browser/data
+# All of the old browser goes first. If this build fails later, there must be nothing left
+# that starts Firefox without its settings.
+rm -rf browser i2pd start-i2pd-browser.desktop LICENSE
+mv $application browser
+mkdir browser/data
 
 # Deleting some not needed files
-rm -rf ../browser/crashhelper ../browser/crashreporter*
-rm -rf ../browser/pingsender
-rm -rf ../browser/precomplete
-rm -rf ../browser/removed-files
-rm -rf ../browser/update*
-rm -rf ../browser/icons
+rm -rf browser/crashhelper browser/crashreporter*
+rm -rf browser/pingsender
+rm -rf browser/precomplete
+rm -rf browser/removed-files
+rm -rf browser/update*
+rm -rf browser/icons
 # And edit some places
-sed -i 's/Enabled=1/Enabled=0/g' ../browser/application.ini
-sed -i 's/ServerURL=.*/ServerURL=-/' ../browser/application.ini
+sed -i 's/Enabled=1/Enabled=0/g' browser/application.ini
+sed -i 's/ServerURL=.*/ServerURL=-/' browser/application.ini
 # Done!
 
 echo "Downloading language packs..."
-extensions="../browser/browser/extensions"
+extensions="browser/browser/extensions"
 mkdir -p "$extensions"
 for lang in ru en-US; do
 	download "$lang.xpi" "$ftpmirror/linux-$arch/xpi/$lang.xpi"
@@ -146,23 +147,36 @@ echo "Downloading fonts..."
 read -r fontssum fontsurl < ../../FONTS
 download fonts.tar.xz "$fontsurl"
 [ "$(sha256sum fonts.tar.xz | cut -c-64)" = "$fontssum" ] || fail "Wrong checksum: fonts.tar.xz"
-tar xf fonts.tar.xz -C ../browser --strip-components=2 mullvad-browser/Browser/fonts ||
+tar xf fonts.tar.xz -C browser --strip-components=2 mullvad-browser/Browser/fonts ||
 	fail "Can't extract the fonts"
-chmod -R a+rX ../browser/fonts # in the package they are for the owner only
+chmod -R a+rX browser/fonts # in the package they are for the owner only
 rm fonts.tar.xz
 
 echo "Adding standard configs..."
-cp -r preferences/* ../browser/
-cp -r profile/* ../browser/data/
+cp -r ../../common/preferences/* browser/
+cp -r ../../common/profile/* browser/data/
+mkdir -p browser/browser/chrome
+cp -r ../../linux/build/icons browser/browser/chrome/
+cp -r ../../common/i2pd ../../LICENSE .
+cp ../../I2PD_VERSION ../../common/unix/i2pd i2pd/
 
 echo "Copying Desktop launch scripts..."
-cp -r scripts/* ../browser/
-cp scripts/start-i2pd-browser.desktop ../
+cp ../../common/unix/session.sh ../../linux/build/scripts/* browser/
+cp ../../linux/build/scripts/start-i2pd-browser.desktop .
 
-# With Podman i2pd runs in its container and there is nothing to download
-if { [ -n "$I2PD_NO_PODMAN" ] || ! command -v podman >/dev/null; } &&
-	! command -v i2pd >/dev/null && ! ls ../i2pd/i2pd-* >/dev/null 2>&1; then
+if cp "../i2pd-$i2pdversion"/* i2pd/ 2>/dev/null; then
+	echo "Using the static i2pd from scripts/build-i2pd"
+elif { [ -n "$I2PD_NO_PODMAN" ] || ! command -v podman >/dev/null; } &&
+	! command -v i2pd >/dev/null; then
 	get_i2pd
+else
+	# i2pd runs in its container or is installed, so there is nothing to download. If that
+	# changes one day, the start script gets it with this.
+	cat > i2pd/get-i2pd <<-'EOF'
+		#!/bin/sh
+		exec "$(dirname "$0")/../../../linux/build/build" --i2pd-only
+	EOF
+	chmod +x i2pd/get-i2pd
 fi
 
 echo ... finished

@@ -8,8 +8,8 @@
 
     smoke-test.py COMMAND [ARGUMENT...]
 
-COMMAND is what the user starts, for example linux/browser/start-i2pd-browser. If there is
-Podman, i2pd must run in its container, unless I2PD_NO_PODMAN is set.
+COMMAND is what the user starts, for example out/linux/browser/start-i2pd-browser. If there
+is Podman, i2pd must run in its container, unless I2PD_NO_PODMAN is set.
 
 The browser is started three times: with a router that is kept, with the same router again,
 and to delete it. In between comes a new identity, which must have another router.

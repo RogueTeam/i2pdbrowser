@@ -125,7 +125,7 @@ function Stop-Podman($keep) {
 function Start-I2pd {
     if (-not (Test-Path $i2pd)) {
         # Podman was there when the browser was built, but not any more
-        build\build.cmd --i2pd-only --skipwait | Out-Host
+        i2pd\get-i2pd.cmd | Out-Host
     }
     # On Windows i2pd does not start while another one is running
     $desktop = (Get-Process -Id $PID).SessionId

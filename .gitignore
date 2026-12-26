@@ -8,11 +8,10 @@
 # Hash sums
 /SHA512SUMS*
 
-# Flatpak
+# What the builds make
+/out
 /*.flatpak
 /.flatpak-builder
-/flatpak/build
-/repo
 
 # Preview of the documentation
 /docs/_site
@@ -20,3 +19,21 @@
 
 # The tool that raises the version
 /node_modules
+
+# Where older versions have put what they built. It must not get into a commit by mistake.
+/flatpak/build
+/repo
+/linux/browser
+/linux/data
+/linux/i2pd
+/linux/start-i2pd-browser.desktop
+/macos/FirefoxESR.app
+/macos/data
+/macos/i2pd
+/macos/i2pdbrowser-portable
+/macos/session.sh
+/windows/Firefox
+/windows/i2pd
+/windows/session
+/*/Downloads
+/*/Router

@@ -1,9 +1,9 @@
-# Packs the browser that was prepared in linux/:
+# Packs the browser that was built in out/linux:
 #
 #   scripts/build-i2pd
 #   linux/build/build
 #   flatpak-builder --user --install --force-clean \
-#       flatpak/build flatpak/website.i2pd.i2pdbrowser.yml
+#       out/flatpak flatpak/website.i2pd.i2pdbrowser.yml
 #
 # A Flatpak cannot use the Podman of the host. So i2pd is part of the package and runs in
 # the sandbox of the Flatpak.
@@ -42,10 +42,9 @@ modules:
       - mv browser i2pd /app/i2pdbrowser
     sources:
       - type: dir
-        path: ../linux
-        skip: [build]
+        path: ../out/linux
+        skip: [Downloads, Router]
       - type: dir
         path: .
-        skip: [build]
       - type: file
         path: ../package.json

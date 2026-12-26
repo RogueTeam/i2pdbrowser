@@ -70,10 +70,9 @@ def update_certificates(version):
     with tempfile.TemporaryDirectory() as directory:
         tarfile.open(fileobj=source).extractall(directory, filter="data")
         [certificates] = pathlib.Path(directory).glob("*/contrib/certificates")
-        for platform in ("linux/i2pd", "macos/build/i2pd", "windows/build/i2pd"):
-            target = ROOT / platform / "certificates"
-            shutil.rmtree(target)
-            shutil.copytree(certificates, target)
+        target = ROOT / "common/i2pd/certificates"
+        shutil.rmtree(target)
+        shutil.copytree(certificates, target)
 
 
 def main():

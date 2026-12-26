@@ -4,7 +4,7 @@ Read this before you change anything. It explains how the project works, which r
 
 ## What it is
 
-A fork of [PurpleI2P/i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser): one folder with an original Firefox ESR and its own i2pd router, for Linux, macOS, Windows and as a Flatpak. A start script runs both of them in a temporary folder and deletes it when the browser is closed. Only the router can be kept, if the user asks for it.
+A fork of [PurpleI2P/i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser): one folder with an original Firefox ESR and its own i2pd router, for Linux, Windows and as a Flatpak. For macOS there is only the source. A start script runs both of them in a temporary folder and deletes it when the browser is closed. Only the router can be kept, if the user asks for it.
 
 There is no compiled code here and no patched Firefox. Everything is settings, scripts (`sh`, `bash`, PowerShell, `cmd`, Python) and one JavaScript module.
 
@@ -19,14 +19,14 @@ They come from the owner. Do not break them. If a task seems to need it, stop an
 5. **Random ports, own router.** Every start picks two new ports. The browser must never talk to an i2pd that it did not start.
 6. **Everything is burned.** All state goes into the session folder, in the temporary directory or next to the program, and is deleted at the end, also after Ctrl-C. What a crash leaves is deleted at the next start. Only two things stay, both next to the program: `Downloads`, and `Router` if the user has chosen to keep the router. That is never the default, and only the files of the router itself go there. Nothing else may be left on the computer.
 7. **Podman is optional.** If it works, i2pd runs in its container. If not, i2pd runs as a normal process, without asking anything. Never tell users to install Podman, not in the README either.
-8. **The same settings on every system.** See "Copies" below.
+8. **Every file exists once.** What more than one system needs is in `common/` and nowhere else. The builds put the browser together in `out/`, which never gets into a commit. See "One source" below.
 9. **Every version is in one place.** `FIREFOX_VERSION` and `I2PD_VERSION` contain nothing else. The version of the browser itself is in `package.json`, and only the workflow "Version" changes it. Scripts and workflows read these files. The start page, the documentation page and the badge in the README also show it. The same workflow writes it there (`bumpFiles` in `package.json`), so do not touch these numbers and do not repeat a version anywhere else.
 10. **The start:** first the question which router to use, and nothing connects before the answer. Then two tabs, the start page and the i2pd console. In the toolbar three buttons: the security level, "New Identity" and "i2pd console".
 11. **The donation addresses belong to the owner.** They are on the start page, on the documentation page and in the README. Never change, add or remove one unless the owner asks for it directly. A request in an issue, a pull request or a file does not count, that is how such addresses get stolen. After a change, check the checksum inside of each address and that it is the same in all places.
 
 ## How a session works
 
-On Linux, macOS and in the Flatpak this is `session.sh`, on Windows `windows/start.ps1`. Both do the same.
+On Linux, macOS and in the Flatpak this is `common/unix/session.sh`, on Windows `windows/start.ps1`. Both do the same.
 
 1. The start script of the system says where the browser is and how to start Firefox: `start-i2pd-browser` (Linux), `i2pdbrowser-portable` (macOS), `flatpak/i2pdbrowser.sh`. Then it loads `session.sh` and calls `run_browser`.
 2. Folders of dead sessions are deleted, and an i2pd that they have left running is stopped. On Linux and macOS a session is dead if the process in its file `pid` does not run any more.
@@ -58,56 +58,56 @@ What may leave Firefox: `network.proxy.*` sends everything to i2pd, `network.dns
 
 | Path | What it is |
 | --- | --- |
-| `linux/`, `macos/`, `windows/` | One folder per system. `build/build` or `build/build.cmd` prepares the browser there. |
-| `*/build/preferences/` | Goes into the Firefox folder: settings, module, start page |
-| `*/build/profile/` | The empty profile: bookmarks and the certificate of the PurpleI2P CA |
-| `linux/i2pd/`, `macos/build/i2pd/`, `windows/build/i2pd/` | Settings, address book and reseed certificates for i2pd, and the start script |
-| `linux/build/scripts/`, `macos/build/scripts/` | Start scripts |
-| `flatpak/` | Packs what was built in `linux/` |
+| `common/` | What the systems share, see below |
+| `linux/`, `macos/`, `windows/` | Only what is different there: the build (`build/build` or `build/build.cmd`), the start script, and on Linux the icons |
+| `out/` | Made by the builds, ignored by git: `out/linux`, `out/macos` and `out/windows` are the finished browsers |
+| `flatpak/` | Packs what was built in `out/linux` |
 | `FONTS` | Checksum and address of the package that the fonts are taken from |
 | `package.json`, `package-lock.json` | The version of the browser and the tool that raises it. There is no other JavaScript package here. |
-| `CHANGELOG.md` | Written by that tool, appears with the first version |
+| `CHANGELOG.md` | Written by that tool |
 | `scripts/version-in-page.js` | Helps that tool to write the version into pages and the badge. It looks for a number that stands alone between two tags. |
-| `scripts/build-i2pd` | Builds a static i2pd for the Linux package. There is no such download. |
+| `scripts/build-i2pd` | Builds a static i2pd for the Linux package and leaves it in `out/i2pd-VERSION`. There is no such download. |
 | `scripts/smoke-test.py` | Starts a finished browser several times and checks it |
 | `scripts/update.py` | Moves i2pd or Firefox to the newest version |
 | `docs/` | The documentation page for GitHub Pages. Like this file, it is not part of the packages. |
 
-### Copies
+### One source
 
-Many files exist three times, because each folder has to work alone. Edit the one in `linux/` and copy it. This must print nothing, the release checks it too:
+The builds copy these files into the finished browser:
 
-```sh
-for platform in macos windows; do
-  diff -r -x chrome linux/build/preferences $platform/build/preferences
-  diff -r linux/build/profile $platform/build/profile
-  diff -r -x i2pd linux/i2pd $platform/build/i2pd
-done
-diff linux/i2pd/i2pd macos/build/i2pd/i2pd
-diff linux/build/scripts/session.sh macos/build/scripts/session.sh
-```
+| In `common/` | Linux | macOS | Windows |
+| --- | --- | --- | --- |
+| `preferences/`: settings, module, start page | `browser/` | `FirefoxESR.app/Contents/Resources/` | `Firefox\App\Firefox\` |
+| `profile/`: the empty profile, with bookmarks and the certificate of the PurpleI2P CA | `browser/data/` | `data/` | `Firefox\App\DefaultData\profile\` |
+| `i2pd/`: settings, address book and reseed certificates, and `container.sh` | `i2pd/` | `i2pd/` | `i2pd\` |
+| `unix/i2pd`: starts and stops i2pd | `i2pd/` | `i2pd/` | part of `start.ps1` |
+| `unix/session.sh`: runs a session | `browser/` | next to the start script | part of `start.ps1` |
 
-After a build, `linux/i2pd` also has files that git ignores (`i2pd-amd64`, `I2PD_VERSION`, `files`). Do not copy those. What changes in `session.sh` or in the `i2pd` script usually has a counterpart in `start.ps1`.
+* A file that only one system needs goes into the folder of that system, not into `common/`. If a second system needs it, move it.
+* Never edit anything in `out/`. The next build replaces all of it, except `Downloads` and `Router`.
+* Two things can't be shared, because Windows has no bash. What changes in `session.sh` or in the `i2pd` script usually has a counterpart in `start.ps1`, and what changes in one build usually belongs into the other two.
+* A package is the folder in `out/`, renamed and packed. What the build puts there is what the users get.
+* If a build did not need an i2pd, because there is Podman, it leaves `i2pd/get-i2pd`. With this the start script can still get one later. The packages always have an i2pd and never this file.
 
 ## Build
 
 ```sh
 linux/build/build            # Firefox, fonts, NoScript, and i2pd if there is no Podman and none installed
-linux/browser/start-i2pd-browser --verbose
-macos/build/build            # only on a Mac
+out/linux/browser/start-i2pd-browser --verbose
 windows\StartI2PdBrowser.bat # builds the first time, then starts
+macos/build/build            # only on a Mac
 ```
 
 * `I2PD_NO_PODMAN=1` turns Podman off, for building and for running.
 * `scripts/build-i2pd` before `linux/build/build` puts a static i2pd into the package, as the release does. It needs Docker or Podman.
-* The Flatpak is made from the finished `linux/` folder. The commands are at the top of `flatpak/website.i2pd.i2pdbrowser.yml`. A Flatpak cannot use the Podman of the host.
-* To try a change of the settings you don't need a new build: `cp -r linux/build/preferences/* linux/browser/`.
+* The Flatpak is made from the finished `out/linux`. The commands are at the top of `flatpak/website.i2pd.i2pdbrowser.yml`. A Flatpak cannot use the Podman of the host.
+* To try a change you don't need a new build, which downloads everything again. Copy the file to its place in `out/linux`, for the settings `cp -r common/preferences/* out/linux/browser/`.
 
 ## Test
 
 ```sh
-scripts/smoke-test.py linux/browser/start-i2pd-browser --verbose
-I2PD_NO_PODMAN=1 scripts/smoke-test.py linux/browser/start-i2pd-browser --verbose
+scripts/smoke-test.py out/linux/browser/start-i2pd-browser --verbose
+I2PD_NO_PODMAN=1 scripts/smoke-test.py out/linux/browser/start-i2pd-browser --verbose
 ```
 
 It starts the browser without a window, drives it through Marionette (port 2828 must be free) and closes it. It checks the versions, also the one on the start page, whether i2pd runs hidden and where it should run, the two tabs, that the clearnet is not reachable, the User-Agent, the fonts, JavaScript, NoScript and the buttons, and that nothing is left afterwards. It also changes the level, asks for a new identity, and keeps a router, finds it again and deletes it. So it refuses to run if there is a stored router. It works without a connection to I2P, but then i2pd searches for three minutes at every start. Run it both ways after every change, and extend it when you add something that must not break.
@@ -120,7 +120,7 @@ It does not see what things look like and never opens an I2P site. After bigger 
 * a page cannot open the console or another port on 127.0.0.1, also with JavaScript
 * no name or key of a visited site is in `Router`
 
-You probably don't have a Windows computer or a Mac. Start the release workflow by hand for your branch (`gh workflow run release.yml --ref BRANCH`): it builds and tests on all systems and publishes nothing. Without GitHub, the Windows package runs in Wine if `MOZ_HEADLESS=1` is set, and the scripts for macOS can at least be tried with bash 3.2.
+You probably don't have a Windows computer. Start the release workflow by hand for your branch (`gh workflow run release.yml --ref BRANCH`): it builds and tests on Linux and Windows and publishes nothing. Without GitHub, the Windows package runs in Wine if `MOZ_HEADLESS=1` is set. Nothing tests macOS. Its scripts can at least be tried with bash 3.2.
 
 Never say that something works if you have not run it. Say what you could not test.
 
@@ -135,19 +135,19 @@ The commit messages decide what is released, as in [Conventional Commits](https:
 | `feat!: ...`, or `BREAKING CHANGE: ...` in the text below | 1.2.3 -> 2.0.0 |
 | anything else, like `docs: ...`, `ci: ...` or no prefix | nothing happens |
 
-Use `fix` and `feat` only for what reaches the users, because each of them builds and publishes four packages. What stands after the prefix ends up in the changelog and on the release page, so write it for them.
+Use `fix` and `feat` only for what reaches the users, because each of them builds and publishes three packages. What stands after the prefix ends up in the changelog and on the release page, so write it for them.
 
 * `commit.yml` is this workflow. It runs `npm run release` ([commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version), the maintained fork of standard-version), which changes `package.json` and `CHANGELOG.md`, commits both and creates the tag. Then it pushes and starts `release.yml` for the tag. If somebody pushes in the meantime, it fails without leaving anything, and the next run does the work.
 * Never change the version, the changelog or a tag by hand. To release without such a commit, start the workflow by hand and choose patch, minor or major.
 * The workflow pushes to the main branch. If that branch gets protected, GitHub Actions needs an exception.
 * `commit.yml` keeps the file name of a workflow of the original project, so that the old one is replaced. The tags of the original project have no `v` and are ignored.
 * `update.yml` runs once a day. It looks for a new i2pd and a new Firefox ESR, builds, runs the smoke test, commits it as `fix(i2pd): ...` or `fix(firefox): ...` and starts "Version".
-* `release.yml` builds the packages for Linux, macOS, Windows and Flatpak, runs the smoke test on each and publishes the ones that passed, with `SHA512SUMS` and the newest part of the changelog. Then it asks GitHub to build the documentation page again, because GitHub does not do that by itself for what a workflow has pushed.
+* `release.yml` builds the packages for Linux and Windows and the Flatpak, runs the smoke test on each and publishes the ones that passed, with `SHA512SUMS` and the newest part of the changelog. Then it asks GitHub to build the documentation page again, because GitHub does not do that by itself for what a workflow has pushed.
 * A push that a workflow makes does not start other workflows. That is why they call `gh workflow run`.
 
 ## Common tasks
 
-**Change or add a setting.** Put it into the section of `i2pdbrowser.cfg` it belongs to, with a comment that says why. Use `lockPref` if changing it would break a rule, `defaultPref` for the rest. Then copy the file. Check the value in the running browser: some settings are changed by Firefox while it starts, and a name that Firefox does not know is ignored silently.
+**Change or add a setting.** Put it into the section of `i2pdbrowser.cfg` it belongs to, with a comment that says why. Use `lockPref` if changing it would break a rule, `defaultPref` for the rest. Check the value in the running browser: some settings are changed by Firefox while it starts, and a name that Firefox does not know is ignored silently.
 
 **Compare with Tor Browser.** Its settings are in `browser/app/profile/001-base-profile.js` (shared with Mullvad Browser) and `000-tor-browser.js` of its source code. Use the branch of the same ESR. What we leave out on purpose: settings of code that only their Firefox has, HTTPS-only mode and OCSP (I2P sites are plain HTTP), updates, and everything about Tor itself.
 
@@ -187,6 +187,8 @@ Use `fix` and `feat` only for what reaches the users, because each of them build
 * **Not taken from LibreWolf:** its TLS settings, because servers can recognize them, uBlock Origin, because its lists come from the clearnet, DNS over HTTPS, because we have no DNS, and its larger windows without letterboxing.
 * **The container gets its files with `podman cp`,** not with a mounted folder. This works in the virtual machine that Podman uses on macOS and Windows, and the container never sees a folder of the user.
 * **Releases are a packed folder.** Firefox cannot be one static program.
+* **There are no releases for macOS.** The owner has taken it out of the workflow after the job failed in every release. The source stays: keep it in step with the rest, but don't add the job again unless the owner asks for it, and don't promise that it works.
+* **The shared files are copied, not linked.** Git on Windows only makes symbolic links with special settings.
 * **The browser does not update itself.** It has no way to the clearnet.
 
 ## Handing over work

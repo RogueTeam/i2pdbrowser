@@ -4,13 +4,16 @@ REM Copyright (c) 2013-2026, The PurpleI2P Project
 REM This file is part of Purple i2pd project and licensed under BSD3
 REM See full license text in LICENSE file at top of project tree
 
-REM Prepares the browser in the directory above this one.
+REM Puts the finished browser into out\windows: Firefox, i2pd, what all systems have in common
+REM and what is only for Windows. Downloads and Router stay there from the build before.
 REM   build.cmd              get Firefox and, if it is needed, i2pd
 REM   build.cmd --i2pd-only  get only i2pd
 REM   --skipwait             do not wait for a key at the end
 
 setlocal enableextensions
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
+if not exist out\windows mkdir out\windows
+cd out\windows
 
 REM Windows keeps its own curl up to date, the bundled one is for systems without it
 set CURL=%SystemRoot%\System32\curl.exe
@@ -20,7 +23,8 @@ for /f %%v in (..\..\I2PD_VERSION) do set I2Pdversion=%%v
 set FFurl=https://ftp.mozilla.org/pub/firefox/releases/%FFversion%
 set AMOurl=https://addons.mozilla.org/firefox/downloads
 set NoScript={73a6fe31-595d-460b-a920-fcc0f8843232}.xpi
-set ext=..\Firefox\App\Firefox\browser\extensions
+set ext=Firefox\App\Firefox\browser\extensions
+set zip="%~dp07z.exe"
 REM What to do if the last command has failed
 set fail=if errorlevel 1 ( echo ERROR ^& (if not defined arg_skipwait pause) ^& exit 1 )
 call :GET_ARGS %*
@@ -59,26 +63,29 @@ if "%locale%"=="ru" (
 	echo Unpacking the installer and deleting unnecessary files
 )
 
-if exist ..\Firefox rmdir /S /Q ..\Firefox
-7z x -y -o..\Firefox\App firefox.exe > nul
+REM All of the old browser goes first. If this build fails later, there must be nothing left
+REM that starts Firefox without its settings.
+for %%f in (StartI2PdBrowser.bat start.ps1 LICENSE) do if exist %%f del /Q %%f
+for %%d in (Firefox i2pd) do if exist %%d rmdir /S /Q %%d
+%zip% x -y -oFirefox\App firefox.exe > nul
 %fail%
 del /Q firefox.exe
-ren ..\Firefox\App\core Firefox
-del /Q ..\Firefox\App\setup.exe
-rmdir /S /Q ..\Firefox\App\Firefox\gmp-clearkey
-rmdir /S /Q ..\Firefox\App\Firefox\uninstall
-del /Q ..\Firefox\App\Firefox\Accessible*.*
-del /Q ..\Firefox\App\Firefox\application.ini
-del /Q ..\Firefox\App\Firefox\crash*.*
-del /Q ..\Firefox\App\Firefox\default-browser-agent.exe
-del /Q ..\Firefox\App\Firefox\*.sig
-del /Q ..\Firefox\App\Firefox\maintenanceservice*.*
-del /Q ..\Firefox\App\Firefox\pingsender.exe
-del /Q ..\Firefox\App\Firefox\precomplete
-del /Q ..\Firefox\App\Firefox\removed-files
-del /Q ..\Firefox\App\Firefox\update*.*
+ren Firefox\App\core Firefox
+del /Q Firefox\App\setup.exe
+rmdir /S /Q Firefox\App\Firefox\gmp-clearkey
+rmdir /S /Q Firefox\App\Firefox\uninstall
+del /Q Firefox\App\Firefox\Accessible*.*
+del /Q Firefox\App\Firefox\application.ini
+del /Q Firefox\App\Firefox\crash*.*
+del /Q Firefox\App\Firefox\default-browser-agent.exe
+del /Q Firefox\App\Firefox\*.sig
+del /Q Firefox\App\Firefox\maintenanceservice*.*
+del /Q Firefox\App\Firefox\pingsender.exe
+del /Q Firefox\App\Firefox\precomplete
+del /Q Firefox\App\Firefox\removed-files
+del /Q Firefox\App\Firefox\update*.*
 
-mkdir ..\Firefox\App\Firefox\browser\extensions > nul
+mkdir Firefox\App\Firefox\browser\extensions > nul
 echo OK!
 
 echo.
@@ -120,7 +127,7 @@ for /f "tokens=2" %%u in (..\..\FONTS) do set url=%%u
 "%CURL%" -L -f -# -o fonts.tar.xz "%url%" %$X%
 %fail%
 call :CHECK fonts.tar.xz "%url%" SHA256 ..\..\FONTS
-7z x -so fonts.tar.xz | 7z e -si -ttar -y -o..\Firefox\App\Firefox\fonts mullvad-browser\Browser\fonts\* > nul
+%zip% x -so fonts.tar.xz | %zip% e -si -ttar -y -oFirefox\App\Firefox\fonts mullvad-browser\Browser\fonts\* > nul
 %fail%
 del /Q fonts.tar.xz
 echo OK!
@@ -131,18 +138,25 @@ if "%locale%"=="ru" (
 ) else (
 	echo Copying Firefox settings
 )
-mkdir ..\Firefox\App\DefaultData\profile\ > nul
-xcopy /E /Y profile\* ..\Firefox\App\DefaultData\profile\ > nul
-xcopy /E /Y preferences\* ..\Firefox\App\Firefox\ > nul
+mkdir Firefox\App\DefaultData\profile\ > nul
+xcopy /E /Y ..\..\common\profile\* Firefox\App\DefaultData\profile\ > nul
+xcopy /E /Y ..\..\common\preferences\* Firefox\App\Firefox\ > nul
 echo OK!
 
-xcopy /E /I /Y i2pd ..\i2pd > nul
-copy /Y ..\..\I2PD_VERSION ..\i2pd\ > nul
+xcopy /E /I /Y ..\..\common\i2pd i2pd > nul
+copy /Y ..\..\I2PD_VERSION i2pd\ > nul
 
-REM With Podman i2pd runs in its container and there is nothing to download
 where podman > nul 2>&1
 if errorlevel 1 set I2PD_NO_PODMAN=1
-if defined I2PD_NO_PODMAN call :GET_I2PD
+if defined I2PD_NO_PODMAN (
+	call :GET_I2PD
+) else (
+	REM i2pd runs in its container, so there is nothing to download. If Podman is gone one day,
+	REM the start script gets i2pd with this.
+	echo @"%%~dp0..\..\..\windows\build\build.cmd" --i2pd-only --skipwait> i2pd\get-i2pd.cmd
+)
+
+for %%f in (LICENSE windows\start.ps1 windows\StartI2PdBrowser.bat) do copy /Y ..\..\%%f . > nul
 
 echo.
 if "%locale%"=="ru" (
@@ -167,7 +181,7 @@ set url=https://github.com/PurpleI2P/i2pd/releases/download/%I2Pdversion%
 "%CURL%" -L -f -# -O "%url%/SHA512SUMS" %$X%
 %fail%
 call :CHECK %file% %file%
-7z x -y -o..\i2pd %file% i2pd.exe > nul
+%zip% x -y -oi2pd %file% i2pd.exe > nul
 %fail%
 del /Q %file% SHA512SUMS
 echo OK!

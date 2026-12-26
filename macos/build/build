@@ -4,11 +4,12 @@
 # This file is part of Purple I2P project and licensed under BSD3
 # See full license text in LICENSE file at top of project tree
 
-# Prepares the browser in the directory above this one.
+# Puts the finished browser into out/macos: Firefox, i2pd, what all systems have in common
+# and what is only for macOS. Downloads and Router stay there from the build before.
 #   build              get Firefox and, if it is needed, i2pd
 #   build --i2pd-only  get only i2pd
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/../.." && mkdir -p out/macos && cd out/macos || exit 1
 
 version=$(cat ../../FIREFOX_VERSION)
 i2pdversion=$(cat ../../I2PD_VERSION)
@@ -38,8 +39,8 @@ get_i2pd() {
 	download "$file" "$url/$file"
 	download SHA512SUMS "$url/SHA512SUMS"
 	check "$file" "$file"
-	tar xfzO "$file" i2pd > ../i2pd/i2pd-osx || fail "Can't extract $file"
-	chmod +x ../i2pd/i2pd-osx
+	tar xfzO "$file" i2pd > i2pd/i2pd-osx || fail "Can't extract $file"
+	chmod +x i2pd/i2pd-osx
 	rm "$file" SHA512SUMS
 }
 
@@ -71,9 +72,11 @@ echo "Checksum correct."
 echo "Attaching image and copying files..."
 mkdir -p dmg
 hdiutil attach -nobrowse -readonly -mountpoint "$PWD/dmg" "$file" || fail "Can't open $file"
-rm -rf ../FirefoxESR.app ../data
-cp -R dmg/Firefox.app ../FirefoxESR.app
-mkdir ../data
+# All of the old browser goes first. If this build fails later, there must be nothing left
+# that starts Firefox without its settings.
+rm -rf FirefoxESR.app data i2pd i2pdbrowser-portable session.sh LICENSE
+cp -R dmg/Firefox.app FirefoxESR.app
+mkdir data
 
 echo "Detaching image and removing image file..."
 hdiutil detach "$PWD/dmg"
@@ -81,7 +84,7 @@ rmdir dmg
 rm "$file"
 
 # Deleting some not needed files
-contents="../FirefoxESR.app/Contents"
+contents="FirefoxESR.app/Contents"
 rm -rf $contents/Library
 rm -rf $contents/MacOS/crashhelper $contents/MacOS/crashreporter.app
 rm -rf $contents/MacOS/pingsender
@@ -121,15 +124,22 @@ chmod -R a+rX $contents/Resources/fonts # in the package they are for the owner 
 rm fonts.tar.xz
 
 echo "Adding standard configs..."
-cp -R preferences/* $contents/Resources/
-cp -R profile/* ../data/
-cp -R scripts/* ../
-mkdir -p ../i2pd
-cp -R i2pd/* ../../I2PD_VERSION ../i2pd/
+cp -R ../../common/preferences/* $contents/Resources/
+cp -R ../../common/profile/* data/
+cp -R ../../common/i2pd ../../LICENSE .
+cp ../../I2PD_VERSION ../../common/unix/i2pd i2pd/
+cp ../../common/unix/session.sh ../../macos/build/scripts/* .
 
-# With Podman i2pd runs in its container and there is nothing to download
 if [ -n "$I2PD_NO_PODMAN" ] || ! command -v podman >/dev/null; then
 	get_i2pd
+else
+	# i2pd runs in its container, so there is nothing to download. If Podman is gone one
+	# day, the start script gets i2pd with this.
+	cat > i2pd/get-i2pd <<-'EOF'
+		#!/bin/sh
+		exec "$(dirname "$0")/../../../macos/build/build" --i2pd-only
+	EOF
+	chmod +x i2pd/get-i2pd
 fi
 
 echo "... finished"

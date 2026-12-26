@@ -40,7 +40,6 @@ The [documentation](docs/index.md) explains how all of this works, what a site s
 Get the package for your system from the [releases](../../releases), unpack it and start:
 
 * **Linux:** `start-i2pd-browser.desktop`
-* **macOS 12 or newer:** `i2pdbrowser-portable`. Unpack it with `tar xf` in the Terminal. After a double click on the package macOS blocks the browser, because Apple has not checked it.
 * **Windows 10 or newer:** `StartI2PdBrowser.bat`
 * **Flatpak:** install the file with `flatpak install` and start *I2Pd Browser* from the menu.
 
@@ -48,7 +47,7 @@ The first page takes a minute or two, because i2pd has to find its way into the 
 
 The browser does not update itself, get the new package for that. What you have saved is in the folders `Downloads` and `Router` of the old one.
 
-To build it yourself, see the folders [linux](linux), [macos](macos), [windows](windows) and [flatpak](flatpak).
+To build it yourself, see the folders [linux](linux), [windows](windows) and [flatpak](flatpak). For macOS there is no package, only the source in [macos](macos).
 
 ## Donate
 

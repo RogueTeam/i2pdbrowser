@@ -97,19 +97,19 @@ With JavaScript on, at the level Standard, we compared 148 values that scripts u
 
 ## New versions
 
-A job looks for new versions of i2pd and Firefox every day. It builds the browser with them, starts it and checks that everything still works: the settings, the fonts, the hidden router, and that nothing is left after closing. If so, there is a new release for all systems, with a list of what has changed.
+A job looks for new versions of i2pd and Firefox every day. It builds the browser with them, starts it and checks that everything still works: the settings, the fonts, the hidden router, and that nothing is left after closing. If so, there is a new release for Linux and Windows, with a list of what has changed.
 
 The browser does not update itself. Download the new version, and take the folders `Downloads` and `Router` from the old one, if you have used them.
 
 ## Build it yourself
 
-* **Linux:** run `linux/build/build`, then start `linux/start-i2pd-browser.desktop`.
-* **macOS:** run `macos/build/build`, then start `macos/i2pdbrowser-portable`.
-* **Windows:** start `windows\StartI2PdBrowser.bat`. The first time it prepares everything itself.
+* **Linux:** run `linux/build/build`, then open `start-i2pd-browser.desktop` in `out/linux`.
+* **Windows:** start `windows\StartI2PdBrowser.bat`. The first time it prepares everything itself, in `out\windows`.
+* **macOS:** run `macos/build/build`, then open `i2pdbrowser-portable` in `out/macos`. There is no finished package for macOS, and at the moment nobody tests the browser there.
 
 This downloads Firefox, the fonts and, if you need it, i2pd. The folders of the systems have more details, and `flatpak` shows how to make a Flatpak.
 
-If you want to check what the browser does, start with these files. `session.sh` and, on Windows, `start.ps1` run a session from the first folder to the last deleted file. `i2pdbrowser.cfg` has all the settings, with the reasons. `I2pdBrowser.sys.mjs` is all that was added to Firefox: the start page, two questions, three buttons and a filter for requests.
+If you want to check what the browser does, start in the folder `common`, which has everything that the systems share. `session.sh` runs a session from the first folder to the last deleted file. On Windows, `start.ps1` does that. `i2pdbrowser.cfg` has all the settings, with the reasons. `I2pdBrowser.sys.mjs` is all that was added to Firefox: the start page, two questions, three buttons and a filter for requests.
 
 ## Donate
 
