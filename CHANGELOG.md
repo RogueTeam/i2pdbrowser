@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.0](https://github.com/i2p-browser/browser/compare/v1.4.1...v1.5.0) (2026-12-29)
+
+### Features
+
+* rename to I2P Browser, add a logo and a Monero address ([35c436a](https://github.com/i2p-browser/browser/commit/35c436aed8c2e5404eb27e7387c82615fe1aa3ff))
+
 ## [1.4.1](https://github.com/i2p-browser/browser/compare/v1.4.0...v1.4.1) (2026-12-26)
 
 ### Bug Fixes
