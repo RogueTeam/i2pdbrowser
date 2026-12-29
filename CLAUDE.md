@@ -151,7 +151,7 @@ Use `fix` and `feat` only for what reaches the users, because each of them build
 * The workflow pushes to the main branch. If that branch gets protected, GitHub Actions needs an exception.
 * `commit.yml` keeps the file name of a workflow of the original project, so that the old one is replaced. The tags of the original project have no `v` and are ignored.
 * `update.yml` runs once a day. It looks for a new i2pd, a new Firefox ESR and new add-ons, builds, runs the smoke test and commits what `update.py` has printed as the message. i2pd and Firefox are a `fix` and get a release. The add-ons are a `chore` and wait for the next one, because NoScript has a new version every other week. Then it starts "Version".
-* `release.yml` has six jobs at the same time: Linux, Windows and macOS, each on a computer with AMD64 and one with ARM64. Each one runs the smoke test on its packages, and what has passed is published with `SHA512SUMS` and the newest part of the changelog. **The files have no version in their names.** The links on the documentation page and in the README lead to `releases/latest/download/NAME`, so don't rename a file without them. The release stays a draft until all files are there. Then the workflow asks GitHub to build the documentation page again, because GitHub does not do that by itself for what a workflow has pushed.
+* `release.yml` has six jobs at the same time: Linux, Windows and macOS, each on a computer with AMD64 and one with ARM64. Each one runs the smoke test on its packages, and what has passed is published with `SHA512SUMS` and the newest part of the changelog. On Windows and macOS a package is also uploaded before its test, as `untested-...`, so that there is something to look at if the test fails. **The files have no version in their names.** The links on the documentation page and in the README lead to `releases/latest/download/NAME`, so don't rename a file without them. The release stays a draft until all files are there. Then the workflow asks GitHub to build the documentation page again, because GitHub does not do that by itself for what a workflow has pushed.
 * A push that a workflow makes does not start other workflows. That is why they call `gh workflow run`.
 
 ## Common tasks
@@ -179,11 +179,13 @@ Use `fix` and `feat` only for what reaches the users, because each of them build
 * `windows/build/build.cmd` is in **code page 866** with CRLF, because of its Russian messages. An editor that saves UTF-8 destroys them. Edit it with Python: `open(path, encoding="cp866", newline="")`.
 * `windows/start.ps1` is ASCII with CRLF and must run in Windows PowerShell 5.1. No `&&`, `??` or `? :`.
 * `session.sh` and the script `i2pd` also run on macOS: bash 3.2, and `sed`, `tar` and `cp` of BSD.
+* **No path may have two slashes in a row.** `TMPDIR` ends with a slash on every Mac, and Firefox for Mac takes the path of the profile as it is. Because of `network.file.path_blacklist` it then refuses all files in there with `NS_ERROR_FILE_ACCESS_DENIED`. On Linux this can't be seen, Firefox cleans up the path there.
 * `*.sh` and `scripts/build-i2pd` need LF on every system. `container.sh` runs inside of a Linux container, and the other one in MSYS2.
 * **Firefox for Mac can't use fonts that come with it**, Mozilla only builds this for Windows and Linux. With the list of the other systems all fonts of the Mac are visible, so section 4 of the settings has the list of Tor Browser for Mac there.
 * A program on a Mac keeps running when its last window is closed. The module ends Firefox then, or nothing would be deleted.
 * After a change in `FirefoxESR.app` the signature of Mozilla is broken, and a Mac with an Apple chip calls the app damaged. The build signs it again without a name. The users still get a question, and only a paid certificate from Apple would change that.
 * Mozilla has no language packs for Windows on ARM64. They are the same as for `win64`.
+* MSYS2 always has the newest libraries, and the last i2pd may be too old to link with them. Then look what the development branch of i2pd has changed in `Makefile.mingw`, and do the same in `scripts/build-i2pd` until the next version.
 * The tar of Windows can unpack `.xz` since Windows 11. On the machines of GitHub that is so.
 * Wine does not understand `for ... do if ... (` with a block in a `.cmd`, and always finds something with `find` in a pipe. Windows does it right, but write it so that both can run it.
 * Firefox writes outside of its profile unless `HOME`, `TMPDIR`, `MOZ_APP_DATA` and `MOZ_LOCAL_APP_DATA` point into the session. On Windows it writes to the registry and to `ProgramData` anyway, `Remove-Trace` takes care of that.
@@ -206,7 +208,7 @@ Use `fix` and `feat` only for what reaches the users, because each of them build
 * **Not taken from LibreWolf:** its TLS settings, because servers can recognize them, uBlock Origin, because its lists come from the clearnet, DNS over HTTPS, because we have no DNS, and its larger windows without letterboxing.
 * **The container gets its files with `podman cp`,** not with a mounted folder. This works in the virtual machine that Podman uses on macOS and Windows, and the container never sees a folder of the user.
 * **Firefox cannot be one static program.** That is why the packages are a folder, an app or a compressed file system.
-* **macOS is a real app in a `dmg`.** It was taken out of the releases once, because its test failed every time: the fonts, see "Traps". The owner has asked for it again. `I2P Browser.app` is a script that waits for the nested Firefox, because Firefox itself can't delete its session.
+* **macOS is a real app in a `dmg`.** It was taken out of the releases once, because its test failed every time: the two slashes and the fonts, see "Traps". The owner has asked for it again. `I2P Browser.app` is a script that waits for the nested Firefox, because Firefox itself can't delete its session.
 * **No certificate authority of i2pd.** The original project had made Firefox trust one of its developers for every HTTPS site. No site is known that needs it.
 * **The shared files are copied, not linked.** Git on Windows only makes symbolic links with special settings.
 * **The browser does not update itself.** It has no way to the clearnet.

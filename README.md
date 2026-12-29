@@ -39,10 +39,10 @@ The [documentation](docs/index.md) explains how all of this works, what a site s
 
 ## Download
 
-| | Most computers (AMD64) | ARM computers (ARM64) |
+| | AMD64 (Most Computers) | ARM64 (ARM Computers) |
 | --- | --- | --- |
 | <img src="docs/systems/windows.svg" width="20" align="absmiddle" alt=""> **Windows** 10 or newer | [zip](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-amd64.zip) | [zip](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-arm64.zip) |
-| <img src="docs/systems/macos.svg" width="20" align="absmiddle" alt=""> **macOS** 12 or newer | [dmg for Intel](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-amd64.dmg) | [dmg for Apple chips](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-arm64.dmg) |
+| <img src="docs/systems/macos.svg" width="20" align="absmiddle" alt=""> **macOS** 12 or newer | [dmg (Intel Chip)](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-amd64.dmg) | [dmg (Apple Chip M series)](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-arm64.dmg) |
 | <img src="docs/systems/linux.svg" width="20" align="absmiddle" alt=""> **Linux** | [AppImage](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.AppImage), [Flatpak](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.flatpak), [tar](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.tar.xz) | [AppImage](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.AppImage), [Flatpak](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.flatpak), [tar](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.tar.xz) |
 
 * **Windows:** unpack the zip file and start `StartI2PBrowser.bat`.

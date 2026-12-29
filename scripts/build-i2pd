@@ -39,6 +39,10 @@ case $(uname -s) in
 		"$source/i2pd" --version
 		;;
 	*)
+		# i2pd 3.0.0 does not know two libraries that the current OpenSSL and Boost of MSYS2
+		# need. The versions after it do.
+		grep -q -e -lbcrypt "$source/Makefile.mingw" ||
+			sed -i 's/-lcrypt32/& -lbcrypt -lboost_charconv-mt/' "$source/Makefile.mingw"
 		make -C "$source" USE_UPNP=yes DEBUG=no -j"$(nproc)"
 		cp "$source/i2pd.exe" "$target"
 		;;
