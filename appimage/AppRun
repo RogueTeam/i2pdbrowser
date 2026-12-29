@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# Copyright (c) 2026, I2P Browser and RogueTeam
+# This file is part of I2P Browser and licensed under BSD3
+# See full license text in LICENSE file at top of project tree
+
+# Starts the browser inside of its AppImage. Nothing can be stored in there, so all that stays
+# goes into a folder next to the file.
+
+if [ -n "$APPIMAGE" ]; then
+    export I2PBROWSER_FOLDER="$(dirname "$APPIMAGE")/i2p-browser"
+fi
+exec "$(dirname "$(readlink -f "$0")")/browser/start-i2p-browser" "$@"

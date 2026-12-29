@@ -87,11 +87,6 @@ if [ "`id -u`" -eq 0 ]; then
 	exit 1
 fi
 
-if test -r /proc/cpuinfo && ! grep -q '^flags\s*:.* sse2' /proc/cpuinfo; then
-        complain "I2P Browser requires a CPU with SSE2 support.  Exiting."
-        exit 1
-fi
-
 browser_usage () {
     printf "\nI2P Browser Script Options\n"
     printf "  --verbose         Display Firefox output in the terminal\n"
@@ -221,11 +216,13 @@ if [ ! "${PWD}" ]; then
 fi
 
 # Fix up .desktop Icon and Exec Paths, and update the .desktop file from the
-# canonical version if it was changed by the updater.
-cp start-i2p-browser.desktop ../
-sed -i -e "s,^Name=.*,Name=I2P Browser,g" ../start-i2p-browser.desktop
-sed -i -e "s,^Icon=.*,Icon=$PWD/browser/chrome/icons/default/default128.png,g" ../start-i2p-browser.desktop
-sed -i -e "s,^Exec=.*,Exec=sh -c '\"$PWD/start-i2p-browser\" --detach || ([ !  -x \"$PWD/start-i2p-browser\" ] \&\& \"\$(dirname \"\$*\")\"/Browser/start-i2p-browser --detach)' dummy %k,g" ../start-i2p-browser.desktop
+# canonical version if it was changed by the updater. In an AppImage nothing can change.
+if [ -w .. ]; then
+	cp start-i2p-browser.desktop ../
+	sed -i -e "s,^Name=.*,Name=I2P Browser,g" ../start-i2p-browser.desktop
+	sed -i -e "s,^Icon=.*,Icon=$PWD/browser/chrome/icons/default/default128.png,g" ../start-i2p-browser.desktop
+	sed -i -e "s,^Exec=.*,Exec=sh -c '\"$PWD/start-i2p-browser\" --detach || ([ !  -x \"$PWD/start-i2p-browser\" ] \&\& \"\$(dirname \"\$*\")\"/Browser/start-i2p-browser --detach)' dummy %k,g" ../start-i2p-browser.desktop
+fi
 
 if [ "$register_desktop_app" -eq 1 ]; then
 	mkdir -p "$HOME/.local/share/applications/"

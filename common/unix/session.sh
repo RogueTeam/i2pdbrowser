@@ -1,16 +1,22 @@
 # Runs the browser together with its own i2pd. Used by the start scripts for Linux, macOS
 # and Flatpak, which set $root and start_firefox before.
+#
+# All that stays goes next to the browser: files that the user saves, and the router if the
+# user wants to keep it. If the browser is a single file, its start script says in
+# $I2PBROWSER_FOLDER where that is.
 
 tmp="${TMPDIR:-/tmp}"
 
 # These would lead Firefox to the home directory of the user
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 
-# Files that the user saves go next to the browser, if that is possible, and so does the
-# router if the user wants to keep it
-if [ -w "$root" ]; then
-    export I2PBROWSER_DOWNLOADS="$root/Downloads"
-    export I2PBROWSER_STORED_ROUTER="$root/Router"
+folder="${I2PBROWSER_FOLDER:-$root}"
+if [ -w "$folder" ] || { [ ! -e "$folder" ] && [ -w "$(dirname "$folder")" ]; }; then
+    export I2PBROWSER_DOWNLOADS="$folder/Downloads"
+    export I2PBROWSER_STORED_ROUTER="$folder/Router"
+else
+    # HOME changes for Firefox, so tell it where the real one is
+    export I2PBROWSER_DOWNLOADS="${I2PBROWSER_DOWNLOADS:-$HOME/Downloads}"
 fi
 
 # A random port that nobody uses. The range is below the ports that Linux and macOS
@@ -84,7 +90,7 @@ run_session () (
     export I2PBROWSER_SECURITY_LEVEL=safest
     while [ -n "$I2PBROWSER_SECURITY_LEVEL" ]; do
         rm -rf "$state/profile"
-        cp -R data "$state/profile"
+        mkdir "$state/profile"
         # The last two are for macOS, where Firefox does not look at HOME
         HOME="$state/home" TMPDIR="$state/tmp" \
             MOZ_APP_DATA="$state/home" MOZ_LOCAL_APP_DATA="$state/home" \

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Copyright (c) 2026, The PurpleI2P Project
-# This file is part of Purple i2pd project and licensed under BSD3
+# Copyright (c) 2026, I2P Browser and RogueTeam
+# This file is part of I2P Browser and licensed under BSD3
 # See full license text in LICENSE file at top of project tree
 
 # Starts the browser inside of its Flatpak.

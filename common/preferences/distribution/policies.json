@@ -37,10 +37,6 @@
       "Remove": ["Google", "Bing", "DuckDuckGo", "Perplexity", "Amazon.com", "eBay", "Wikipedia (en)"]
     },
     "SearchSuggestEnabled": false,
-    "SkipTermsOfUse": true,
-    "SupportMenu": {
-      "Title": "Ilita IRC",
-      "URL": "http://irc.r4sas.i2p/?nick=WebClient...&channels=dev%2Cen%2Cru&prompt=1&uio=OT10cnVlde"
-    }
+    "SkipTermsOfUse": true
   }
 }

@@ -1,0 +1,49 @@
+#!/bin/sh
+
+# Copyright (c) 2026, I2P Browser and RogueTeam
+# This file is part of I2P Browser and licensed under BSD3
+# See full license text in LICENSE file at top of project tree
+
+# Packs the browser that was built in out/linux into a single file that runs on every Linux:
+#
+#   scripts/build-i2pd
+#   linux/build/build
+#   appimage/build
+#
+# An AppImage is a small program, the runtime, with a compressed file system behind it. The
+# runtime makes this visible as a folder and starts AppRun in it. This needs mksquashfs.
+
+cd "$(dirname "$0")/.." || exit 1
+
+fail() {
+	echo "[Error] $*"
+	exit 1
+}
+
+case $(uname -m) in
+	aarch64 | arm64) arch=arm64 ;;
+	*) arch=amd64 ;;
+esac
+id=io.github.i2p_browser.browser
+file="out/i2p-browser-linux-$arch.AppImage"
+
+set -- $(awk -v name="appimage-$arch" '$1 == name { print $2, $3 }' DOWNLOADS)
+curl -L -f -# -o out/runtime "$2" || fail "Can't download $2"
+[ "$(sha256sum out/runtime | cut -c-64)" = "$1" ] || fail "Wrong checksum: $2"
+
+rm -rf out/AppDir out/squashfs
+mkdir out/AppDir
+cp -r out/linux/browser out/linux/i2pd out/linux/LICENSE appimage/AppRun out/AppDir ||
+	fail "Build the browser first, with linux/build/build"
+cp "flatpak/$id.png" out/AppDir
+ln -s "$id.png" out/AppDir/.DirIcon
+# The window has another name than in the Flatpak
+sed 's/^StartupWMClass=.*/StartupWMClass=I2P Browser/' "flatpak/$id.desktop" > "out/AppDir/$id.desktop"
+
+mksquashfs out/AppDir out/squashfs -all-root -comp zstd -Xcompression-level 22 -b 1M \
+	-no-progress -quiet ||
+	fail "Can't pack the files"
+cat out/runtime out/squashfs > "$file"
+chmod +x "$file"
+rm -rf out/AppDir out/runtime out/squashfs
+echo "$file"

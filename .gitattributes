@@ -1,2 +1,3 @@
-# These run in Linux containers and must keep their line endings on Windows
+# These run in a Unix shell and must keep their line endings on Windows
 *.sh text eol=lf
+scripts/build-i2pd text eol=lf

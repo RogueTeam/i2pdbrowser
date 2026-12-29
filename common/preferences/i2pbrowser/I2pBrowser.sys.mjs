@@ -1,6 +1,6 @@
 /*
- * Copyright (c) 2026, The PurpleI2P Project
- * This file is part of Purple i2pd project and licensed under BSD3
+ * Copyright (c) 2026, I2P Browser and RogueTeam
+ * This file is part of I2P Browser and licensed under BSD3
  * See full license text in LICENSE file at top of project tree
  *
  * What the browser adds to Firefox: the home page, the question which router to use, the
@@ -312,6 +312,19 @@ function onFirstWindow(win) {
 }
 
 Services.obs.addObserver(onFirstWindow, "browser-window-before-show");
+
+/*** End ***/
+
+// On a Mac, programs keep running without a window. But here closing the last one has to end
+// the session, because only then its data is deleted.
+if (Services.appinfo.OS == "Darwin") {
+  Services.ww.registerNotification((win, topic) => {
+    const others = BrowserWindowTracker.orderedWindows.filter(other => other != win);
+    if (topic == "domwindowclosed" && !others.length) {
+      Services.startup.quit(Ci.nsIAppStartup.eForceQuit);
+    }
+  });
+}
 
 /*** Window icon ***/
 

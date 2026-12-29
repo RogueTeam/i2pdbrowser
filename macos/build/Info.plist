@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>i2p-browser</string>
+	<key>CFBundleIconFile</key>
+	<string>icon</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.i2p-browser.browser</string>
+	<key>CFBundleName</key>
+	<string>I2P Browser</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<!-- The program is a script. Without this macOS wants to run it with Rosetta. -->
+	<key>LSArchitecturePriority</key>
+	<array>
+		<string>arm64</string>
+		<string>x86_64</string>
+	</array>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
+	<!-- It only waits for Firefox, which has its own icon in the Dock -->
+	<key>LSUIElement</key>
+	<true/>
+</dict>
+</plist>

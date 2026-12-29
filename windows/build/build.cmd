@@ -1,7 +1,8 @@
 @echo off
 
-REM Copyright (c) 2013-2026, The PurpleI2P Project
-REM This file is part of Purple i2pd project and licensed under BSD3
+REM Copyright (c) 2013-2025, The PurpleI2P Project
+REM Copyright (c) 2026, I2P Browser and RogueTeam
+REM This file is part of I2P Browser and licensed under BSD3
 REM See full license text in LICENSE file at top of project tree
 
 REM Puts the finished browser into out\windows: Firefox, i2pd, what all systems have in common
@@ -15,16 +16,13 @@ cd /d "%~dp0..\.."
 if not exist out\windows mkdir out\windows
 cd out\windows
 
-REM Windows keeps its own curl up to date, the bundled one is for systems without it
+REM All that is needed is part of Windows 10 and later
 set CURL=%SystemRoot%\System32\curl.exe
-if not exist "%CURL%" set CURL=%~dp0curl.exe
+set TAR=%SystemRoot%\System32\tar.exe
 for /f %%v in (..\..\FIREFOX_VERSION) do set FFversion=%%v
 for /f %%v in (..\..\I2PD_VERSION) do set I2Pdversion=%%v
 set FFurl=https://ftp.mozilla.org/pub/firefox/releases/%FFversion%
-set AMOurl=https://addons.mozilla.org/firefox/downloads
-set NoScript={73a6fe31-595d-460b-a920-fcc0f8843232}.xpi
 set ext=Firefox\App\Firefox\browser\extensions
-set zip="%~dp07z.exe"
 REM What to do if the last command has failed
 set fail=if errorlevel 1 ( echo ERROR ^& (if not defined arg_skipwait pause) ^& exit 1 )
 call :GET_ARGS %*
@@ -67,7 +65,8 @@ REM All of the old browser goes first. If this build fails later, there must be 
 REM that starts Firefox without its settings.
 for %%f in (StartI2PBrowser.bat start.ps1 LICENSE) do if exist %%f del /Q %%f
 for %%d in (Firefox i2pd) do if exist %%d rmdir /S /Q %%d
-%zip% x -y -oFirefox\App firefox.exe > nul
+REM The installer of Mozilla can unpack itself
+.\firefox.exe /ExtractDir=Firefox\App
 %fail%
 del /Q firefox.exe
 ren Firefox\App\core Firefox
@@ -95,25 +94,22 @@ if "%locale%"=="ru" (
 	echo Downloading language packs
 )
 for %%l in (ru en-US) do (
-	"%CURL%" -L -f -# -o "%ext%\langpack-%%l@firefox.mozilla.org.xpi" "%FFurl%/%xOS%/xpi/%%l.xpi" %$X%
+	"%CURL%" -L -f -# -o "%ext%\langpack-%%l@firefox.mozilla.org.xpi" "%FFurl%/%baseOS%/xpi/%%l.xpi" %$X%
 	%fail%
-	call :CHECK "%ext%\langpack-%%l@firefox.mozilla.org.xpi" "%xOS%/xpi/%%l.xpi"
+	call :CHECK "%ext%\langpack-%%l@firefox.mozilla.org.xpi" "%baseOS%/xpi/%%l.xpi"
 )
-"%CURL%" -L -f -# -o "%ext%\ruspell-wiktionary@addons.mozilla.org.xpi" "%AMOurl%/file/4215701/2696307-1.77.xpi" %$X%
-%fail%
-"%CURL%" -L -f -# -o "%ext%\en-US@dictionaries.addons.mozilla.org.xpi" "%AMOurl%/file/4175230/us_english_dictionary-115.0.xpi" %$X%
-%fail%
 del /Q SHA512SUMS
 echo OK!
 
 echo.
 if "%locale%"=="ru" (
-	echo Загрузка дополнения NoScript
+	echo Загрузка NoScript и словарей
 ) else (
-	echo Downloading NoScript extension
+	echo Downloading NoScript and dictionaries
 )
-"%CURL%" -L -f -# -o "%ext%\%NoScript%" "%AMOurl%/latest/noscript/latest.xpi" %$X%
-%fail%
+for /f "tokens=1-3" %%a in (..\..\DOWNLOADS) do (
+	if "%%~xc"==".xpi" call :GET_ADDON "%%a" "%%c"
+)
 echo OK!
 
 echo.
@@ -123,11 +119,11 @@ if "%locale%"=="ru" (
 	echo Downloading fonts
 )
 REM The fonts of Tor Browser for Linux. Mullvad Browser has the same ones, and its package is on GitHub.
-for /f "tokens=2" %%u in (..\..\FONTS) do set url=%%u
+for /f "tokens=1-3" %%a in (..\..\DOWNLOADS) do if "%%a"=="fonts" set url=%%c
 "%CURL%" -L -f -# -o fonts.tar.xz "%url%" %$X%
 %fail%
-call :CHECK fonts.tar.xz "%url%" SHA256 ..\..\FONTS
-%zip% x -so fonts.tar.xz | %zip% e -si -ttar -y -oFirefox\App\Firefox\fonts mullvad-browser\Browser\fonts\* > nul
+call :CHECK fonts.tar.xz "%url%" SHA256 ..\..\DOWNLOADS
+"%TAR%" -xf fonts.tar.xz -C Firefox\App\Firefox --strip-components=2 mullvad-browser/Browser/fonts
 %fail%
 del /Q fonts.tar.xz
 echo OK!
@@ -138,8 +134,6 @@ if "%locale%"=="ru" (
 ) else (
 	echo Copying Firefox settings
 )
-mkdir Firefox\App\DefaultData\profile\ > nul
-xcopy /E /Y ..\..\common\profile\* Firefox\App\DefaultData\profile\ > nul
 xcopy /E /Y ..\..\common\preferences\* Firefox\App\Firefox\ > nul
 set icons=Firefox\App\Firefox\browser\chrome\icons\default
 if not exist %icons% mkdir %icons%
@@ -171,23 +165,35 @@ if not defined arg_skipwait pause
 exit /b
 
 :GET_I2PD
+REM There is no download for ARM64 yet, so scripts\build-i2pd can make one. Without it this takes
+REM the one for AMD64, Windows can run it too.
+if exist ..\i2pd-%I2Pdversion%\i2pd.exe (
+	copy /Y ..\i2pd-%I2Pdversion%\i2pd.exe i2pd > nul
+	goto :eof
+)
 echo.
 if "%locale%"=="ru" (
 	echo Загрузка I2Pd
 ) else (
 	echo Downloading I2Pd
 )
-set file=i2pd_%I2Pdversion%_%xOS%_mingw.zip
+set file=i2pd_%I2Pdversion%_%baseOS%_mingw.zip
 set url=https://github.com/PurpleI2P/i2pd/releases/download/%I2Pdversion%
 "%CURL%" -L -f -# -O "%url%/%file%" %$X%
 %fail%
 "%CURL%" -L -f -# -O "%url%/SHA512SUMS" %$X%
 %fail%
 call :CHECK %file% %file%
-%zip% x -y -oi2pd %file% i2pd.exe > nul
+"%TAR%" -xf %file% -C i2pd i2pd.exe
 %fail%
 del /Q %file% SHA512SUMS
 echo OK!
+goto :eof
+
+:GET_ADDON
+"%CURL%" -L -f -# -o "%ext%\%~1.xpi" "%~2" %$X%
+%fail%
+call :CHECK "%ext%\%~1.xpi" "%~2" SHA256 ..\..\DOWNLOADS
 goto :eof
 
 REM CHECK file name [algorithm list]: compare a file with the line for name in the list
@@ -220,6 +226,10 @@ goto :eof
 :GET_ARCH
 set xOS=win32
 if defined PROCESSOR_ARCHITEW6432 (set xOS=win64) else if "%PROCESSOR_ARCHITECTURE%" neq "x86" (set xOS=win64)
+if "%PROCESSOR_ARCHITECTURE%"=="ARM64" set xOS=win64-aarch64
+if "%PROCESSOR_ARCHITEW6432%"=="ARM64" set xOS=win64-aarch64
+REM Some downloads do not exist for ARM64, there it is win64 too
+set baseOS=%xOS:-aarch64=%
 goto :eof
 
 :GET_ARGS

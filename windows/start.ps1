@@ -1,5 +1,5 @@
-# Copyright (c) 2026, The PurpleI2P Project
-# This file is part of Purple i2pd project and licensed under BSD3
+# Copyright (c) 2026, I2P Browser and RogueTeam
+# This file is part of I2P Browser and licensed under BSD3
 # See full license text in LICENSE file at top of project tree
 
 # Runs the browser together with its own i2pd. Started by StartI2PBrowser.bat.
@@ -246,7 +246,7 @@ do {
     $env:I2PBROWSER_SECURITY_LEVEL = 'safest'
     while ($env:I2PBROWSER_SECURITY_LEVEL) {
         Remove-Folder 'session\profile'
-        Copy-Item Firefox\App\DefaultData\profile session -Recurse
+        New-Item 'session\profile' -ItemType Directory | Out-Null
         $browser = Start-Process $firefox -NoNewWindow -PassThru -ArgumentList (@(
                 '-no-remote', '-profile', 'session\profile') + $addresses)
         $addresses = @() # only for the first start

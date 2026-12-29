@@ -17,7 +17,7 @@
 
 Browse I2P, look like everybody else and leave nothing behind.
 
-I2P Browser is Firefox and an [i2pd](https://i2pd.website) router in one folder. Start it and you are on I2P, without installing or setting up anything. Close it, and everything it knew about you is deleted.
+I2P Browser is Firefox and an [i2pd](https://i2pd.website) router in one. Start it and you are on I2P, without setting up anything. Close it, and everything it knew about you is deleted.
 
 This is an independent project. It is not associated with i2pd, or with the I2P project and its Java router.
 
@@ -27,7 +27,7 @@ I2P hides where you are. But a site can also recognize you by your browser: by y
 
 ## What it does
 
-* **Everybody wears the same mask.** Most settings are the ones of Tor Browser, with some of LibreWolf on top. Even the fonts are the same for everybody.
+* **Everybody wears the same mask.** Most settings are the ones of Tor Browser, with some of LibreWolf on top. Not even your fonts give you away.
 * **No JavaScript, unless you ask for it.** The shield in the toolbar has the three security levels of Tor Browser. Every session starts with the safest one.
 * **Every start is the first one.** You get an empty profile and a new I2P identity. The *New Identity* button does the same at any time.
 * **Keep your router, if you want.** At the start you can choose one that stays in the folder of the browser and connects faster. Everything else is still deleted.
@@ -39,17 +39,23 @@ The [documentation](docs/index.md) explains how all of this works, what a site s
 
 ## Download
 
-Get the package for your system from the [releases](../../releases), unpack it and start:
+| | Most computers (AMD64) | ARM computers (ARM64) |
+| --- | --- | --- |
+| <img src="docs/systems/windows.svg" width="20" align="absmiddle" alt=""> **Windows** 10 or newer | [zip](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-amd64.zip) | [zip](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-arm64.zip) |
+| <img src="docs/systems/macos.svg" width="20" align="absmiddle" alt=""> **macOS** 12 or newer | [dmg for Intel](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-amd64.dmg) | [dmg for Apple chips](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-arm64.dmg) |
+| <img src="docs/systems/linux.svg" width="20" align="absmiddle" alt=""> **Linux** | [AppImage](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.AppImage), [Flatpak](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.flatpak), [tar](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.tar.xz) | [AppImage](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.AppImage), [Flatpak](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.flatpak), [tar](https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.tar.xz) |
 
-* **Linux:** `start-i2p-browser.desktop`
-* **Windows 10 or newer:** `StartI2PBrowser.bat`
-* **Flatpak:** install the file with `flatpak install` and start *I2P Browser* from the menu.
+* **Windows:** unpack the zip file and start `StartI2PBrowser.bat`.
+* **macOS:** open the file and drag *I2P Browser* to your applications.
+* **Linux:** start the AppImage, install the Flatpak with `flatpak install`, or unpack the tar and open `start-i2p-browser.desktop`.
+
+Windows and macOS warn about it at the first start, because it has no paid certificate. The [documentation](docs/index.md#download) says what to do then.
 
 The first page takes a minute or two, because i2pd has to find its way into the network.
 
 The browser does not update itself, get the new package for that. What you have saved is in the folders `Downloads` and `Router` of the old one.
 
-To build it yourself, see the folders [linux](linux), [windows](windows) and [flatpak](flatpak). For macOS there is no package, only the source in [macos](macos).
+To build it yourself, see the folders [linux](linux), [windows](windows), [macos](macos), [appimage](appimage) and [flatpak](flatpak).
 
 ## Donate
 

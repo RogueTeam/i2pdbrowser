@@ -94,7 +94,21 @@
   thead th { color: var(--quiet); font-weight: 400; }
   td:first-child { width: 36%; font-weight: 600; }
 
+  /* One row for every system. The link that most people need has the colour of the mask. */
+  .downloads th { width: 9.5rem; font: 600 1.4rem/1.2 var(--serif); padding-top: 1.4rem; }
+  .downloads td, .downloads td:first-child { width: auto; font-weight: 400; padding: 1.4rem 0; }
+  main .downloads img { width: 4rem; margin: 0 0 .6rem; border: 0; border-radius: 0; }
+  .downloads b { display: inline-block; width: 6.2rem; }
+  .downloads a { display: inline-block; border: 1px solid var(--link); border-radius: 4px; padding: .4rem 1.1rem; margin: 0 .35rem .6rem 0; font-weight: 600; text-decoration: none; }
+  .downloads a:hover { background: var(--tint); }
+  .downloads .most { background: var(--mask); border-color: var(--mask); color: #2a1531; }
+  .downloads .most:hover { background: #ffc970; }
+  .downloads p { margin: .3rem 0 0; color: var(--quiet); }
+
   @media (max-width: 34rem) {
+    .downloads th { display: flex; align-items: center; gap: .8rem; width: auto; border: 0; padding: .7rem 0; }
+    .downloads td, .downloads td:first-child { padding: 0 0 .4rem; }
+    main .downloads img { width: 2.75rem; margin: 0; }
     main table, main tbody, main tr, main td { display: block; width: auto; }
     main thead { display: none; }
     main tr { border-bottom: 1px solid var(--line); padding: .7rem 0; }
@@ -110,7 +124,7 @@
     <strong>I2P Browser</strong>
     <a href="{{ site.github.repository_url }}">Source code</a>
     <a href="{{ site.github.repository_url }}/issues">Report a problem</a>
-    <a class="download" href="{{ site.github.repository_url }}/releases">Download <span>1.5.0</span></a>
+    <a class="download" href="#download">Download <span>1.5.0</span></a>
   </nav>
   <div class="crowd" role="img" aria-label="A crowd in which everybody wears the same mask"></div>
   <p>One of these is you.</p>
@@ -119,6 +133,7 @@
 <div class="page">
   <nav class="contents" aria-label="On this page">
     <ul>
+      <li><a href="#download">Download</a></li>
       <li><a href="#goals">Goals</a></li>
       <li><a href="#how-it-works">How it works</a></li>
       <li><a href="#javascript">JavaScript</a></li>

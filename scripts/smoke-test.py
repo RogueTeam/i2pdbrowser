@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2026, The PurpleI2P Project
-# This file is part of Purple i2pd project and licensed under BSD3
+# Copyright (c) 2026, I2P Browser and RogueTeam
+# This file is part of I2P Browser and licensed under BSD3
 # See full license text in LICENSE file at top of project tree
 
 """Starts a finished browser without a window and checks that it works as it should.
@@ -12,7 +12,8 @@ COMMAND is what the user starts, for example out/linux/browser/start-i2p-browser
 is Podman, i2pd must run in its container, unless I2PD_NO_PODMAN is set.
 
 The browser is started three times: with a router that is kept, with the same router again,
-and to delete it. In between comes a new identity, which must have another router.
+and to delete it. In between comes a new identity, which must have another router. The second
+time it is ended by closing the window, because that has to be enough on every system.
 """
 
 import glob
@@ -88,6 +89,17 @@ Services.obs.addObserver(subject => {
 
   const startPage = await (await fetch("resource://i2pbrowser/home.html")).text();
 
+  // Firefox for Mac cannot use fonts that come with it. Its list also has names that not
+  // every Mac knows, so only look for the most important ones there.
+  const isMac = Services.appinfo.OS == "Darwin";
+  const macFonts = ["Arial", "Courier New", "Helvetica", "Menlo", "Times New Roman"];
+
+  // Only the authorities that belong to Firefox may confirm who a site is
+  const authorities = Cc["@mozilla.org/security/x509certdb;1"]
+    .getService(Ci.nsIX509CertDB)
+    .getCerts()
+    .filter(certificate => certificate.tokenName != "Builtin Object Token");
+
   return {
     version: startPage.match(/>(\d+\.\d+\.\d+)</)?.[1],
     firefox: Services.appinfo.version,
@@ -100,7 +112,8 @@ Services.obs.addObserver(subject => {
     userAgent,
     platform: tab.linkedBrowser.browsingContext.customPlatform,
     otherFonts: fonts.filter(font => !ownFonts.concat(generic).includes(font)),
-    missingFonts: ownFonts.filter(font => !fonts.includes(font)),
+    missingFonts: (isMac ? macFonts : ownFonts).filter(font => !fonts.includes(font)),
+    otherAuthorities: authorities.map(certificate => certificate.commonName),
     javascript: Services.prefs.getBoolPref("javascript.enabled"),
     noscript: (await AddonManager.getAddonByID("{73a6fe31-595d-460b-a920-fcc0f8843232}"))?.isActive,
     buttons: ["i2pd-security-level", "i2pd-new-identity", "i2pd-console"].every(id =>
@@ -161,6 +174,10 @@ class Browser:
     def quit(self):
         self.run("arguments[0](); Services.startup.quit(Ci.nsIAppStartup.eForceQuit);")
 
+    def close(self):
+        """Closes the window, as a user would do it"""
+        self.run("arguments[0](); setTimeout(() => BrowserCommands.tryToCloseWindow(), 100);")
+
     def wait_for_end(self):
         try:
             while self.connection.recv(65536):
@@ -211,8 +228,11 @@ class Test:
         self.browser.wait_for_end()
         self.browser = wait_for("browser after a restart", 5, Browser)
 
-    def quit(self):
-        self.browser.quit()
+    def quit(self, by_closing=False):
+        if by_closing:
+            self.browser.close()
+        else:
+            self.browser.quit()
         wait_for("end of the browser", 2, lambda: self.process.poll() is not None)
         wait_for("deletion of all data", 1, lambda: leftovers() == self.before)
 
@@ -254,7 +274,8 @@ class Test:
         self.start()
         self.browser.choose("stored")
         self.check("stored router is the same", self.router() == router, True)
-        self.quit()
+        self.quit(by_closing=True)
+        print("ok     closing the window ends the session")
 
         self.start()
         self.browser.dialog("dialog.getElementById('delete').click(); done(true);")
@@ -279,6 +300,7 @@ class Test:
             "platform": "Win32",
             "otherFonts": [],
             "missingFonts": [],
+            "otherAuthorities": [],
             "javascript": False,
             "noscript": True,
             "buttons": True,

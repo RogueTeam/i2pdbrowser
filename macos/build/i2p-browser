@@ -1,0 +1,22 @@
+#!/bin/bash
+
+# Copyright (c) 2013-2024, The PurpleI2P Project
+# Copyright (c) 2026, I2P Browser and RogueTeam
+# This file is part of I2P Browser and licensed under BSD3
+# See full license text in LICENSE file at top of project tree
+
+# The program of I2P Browser.app. Starts i2pd and the browser, and stops i2pd when the browser
+# is closed.
+
+cd "$(dirname "$0")/../Resources" || exit 1
+root="$PWD"
+# Nothing can be stored inside of the app, so this goes next to it
+I2PBROWSER_FOLDER="$(cd ../../.. && pwd)/i2p-browser"
+
+start_firefox () {
+    exec FirefoxESR.app/Contents/MacOS/firefox "$@"
+}
+
+. ./session.sh
+
+run_browser "$@"

@@ -13,6 +13,8 @@
 
 # What the builds make
 /out
+/*.AppImage
+/*.dmg
 /*.flatpak
 /.flatpak-builder
 

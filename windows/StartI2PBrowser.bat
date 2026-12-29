@@ -1,6 +1,7 @@
 @ECHO OFF
-REM Copyright (c) 2013-2026, The PurpleI2P Project
-REM This file is part of Purple i2pd project and licensed under BSD3
+REM Copyright (c) 2013-2019, The PurpleI2P Project
+REM Copyright (c) 2026, I2P Browser and RogueTeam
+REM This file is part of I2P Browser and licensed under BSD3
 REM See full license text in LICENSE file at top of project tree
 
 cd /d "%~dp0"
@@ -14,4 +15,9 @@ if exist build\build.cmd (
 	cd ..\out\windows
 )
 
+if not exist start.ps1 (
+	echo Please unpack the whole zip file first. Then start the browser in the new folder.
+	pause
+	exit /b 1
+)
 start "I2P Browser" /min powershell -NoProfile -ExecutionPolicy Bypass -File start.ps1 %*

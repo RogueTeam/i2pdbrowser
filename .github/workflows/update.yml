@@ -1,7 +1,8 @@
 name: Update
 
-# Looks for new versions of i2pd and Firefox once a day. A new version has to pass the test.
-# Then it goes into the repository and gets its own release.
+# Looks for new versions of i2pd, Firefox and the add-ons once a day. A new version has to pass
+# the test, then it goes into the repository. A new i2pd or Firefox gets its own release, new
+# add-ons are part of the next one.
 
 on:
   schedule:
@@ -19,9 +20,9 @@ jobs:
 
     strategy:
       fail-fast: false
-      max-parallel: 1 # the second one continues with the commit of the first
+      max-parallel: 1 # each one continues with the commit of the one before
       matrix:
-        part: [i2pd, firefox]
+        part: [i2pd, firefox, addons]
 
     steps:
     - name: Checkout
@@ -32,37 +33,37 @@ jobs:
     - name: Look for a new version
       id: update
       run: |
-        scripts/update.py ${{ matrix.part }}
-        git add --all
-        git diff --cached --quiet || echo "found=yes" >> "$GITHUB_OUTPUT"
+        message="$(scripts/update.py ${{ matrix.part }})"
+        echo "$message"
+        echo "message=$message" >> "$GITHUB_OUTPUT"
 
     - name: Build
-      if: steps.update.outputs.found
+      if: steps.update.outputs.message
       run: |
         scripts/build-i2pd
         linux/build/build
 
     - name: Test with the i2pd container
-      if: steps.update.outputs.found
+      if: steps.update.outputs.message
       run: scripts/smoke-test.py out/linux/browser/start-i2p-browser --verbose
 
     - name: Test with the static i2pd
-      if: steps.update.outputs.found
+      if: steps.update.outputs.message
       env:
         I2PD_NO_PODMAN: 1
       run: scripts/smoke-test.py out/linux/browser/start-i2p-browser --verbose
 
     - name: Commit
-      if: steps.update.outputs.found
+      if: steps.update.outputs.message
       env:
         GH_REPO: ${{ github.repository }}
         GH_TOKEN: ${{ github.token }}
-        PART: ${{ matrix.part }}
+        MESSAGE: ${{ steps.update.outputs.message }}
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        # "fix" leads to a new version, see commit.yml
-        git commit --message "fix($PART): update to $(cat "${PART^^}_VERSION")"
+        git add --all
+        git commit --message "$MESSAGE"
         git pull --rebase # the version was raised for the other part, or somebody pushed
         git push
         # What a workflow pushes does not start other workflows by itself

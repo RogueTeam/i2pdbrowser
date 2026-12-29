@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
-# Copyright (c) 2013-2026, The PurpleI2P Project
-# This file is part of Purple i2pd project and licensed under BSD3
+# Copyright (c) 2013-2019, The PurpleI2P Project
+# Copyright (c) 2026, I2P Browser and RogueTeam
+# This file is part of I2P Browser and licensed under BSD3
 # See full license text in LICENSE file at top of project tree
 
 # Starts and stops the i2pd of the browser. Called by the browser start script.

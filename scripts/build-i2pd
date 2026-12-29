@@ -1,27 +1,47 @@
 #!/bin/sh
 
-# Copyright (c) 2026, The PurpleI2P Project
-# This file is part of Purple i2pd project and licensed under BSD3
+# Copyright (c) 2026, I2P Browser and RogueTeam
+# This file is part of I2P Browser and licensed under BSD3
 # See full license text in LICENSE file at top of project tree
 
-# Builds a static i2pd that runs on every Linux distribution, there is no such download.
-# After that linux/build/build puts it into the browser. Needs Docker or Podman.
+# Builds i2pd from its source, for the computer it runs on. After that the build of the browser
+# takes it from out/i2pd-VERSION. This is only needed where i2pd has no fitting download:
+#
+#   Linux                     there is none that runs on every distribution. Needs Docker or Podman.
+#   macOS on Apple chips      needs the command line tools of Xcode and cmake
+#   Windows on ARM computers  needs the shell CLANGARM64 of MSYS2, the packages are in release.yml
+#
+# The work is done by the scripts and the Makefile that belong to i2pd.
 
 set -e
 cd "$(dirname "$0")/.."
 
-version=$(cat I2PD_VERSION)
-engine=$(command -v docker || command -v podman)
-case $(uname -m) in
-	aarch64 | arm64) arch=arm64 ;;
-	*) arch=amd64 ;;
-esac
-
+version=$(tr -d '\r\n' < I2PD_VERSION)
+target="$PWD/out/i2pd-$version"
 source=$(mktemp -d)
 git clone --quiet --depth 1 --branch "$version" https://github.com/PurpleI2P/i2pd "$source"
-"$engine" run --rm -v "$source:/src:Z" -w /src docker.io/library/alpine:3.22 \
-	sh contrib/static/build-musl.sh
-install -D -m 755 "$source/i2pd" "out/i2pd-$version/i2pd-$arch"
-rm -rf "$source" 2>/dev/null || true # what Docker has written belongs to root
+mkdir -p "$target"
 
-"out/i2pd-$version/i2pd-$arch" --version
+case $(uname -s) in
+	Linux)
+		engine=$(command -v docker || command -v podman)
+		"$engine" run --rm -v "$source:/src:Z" -w /src docker.io/library/alpine:3.22 \
+			sh contrib/static/build-musl.sh
+		case $(uname -m) in
+			aarch64 | arm64) cp "$source/i2pd" "$target/i2pd-arm64" ;;
+			*) cp "$source/i2pd" "$target/i2pd-amd64" ;;
+		esac
+		"$source/i2pd" --version
+		;;
+	Darwin)
+		(cd "$source" && ARCHS=$(uname -m) TMPDIR=$source/tmp sh contrib/static/build-macos.sh)
+		cp "$source/i2pd" "$target/i2pd-osx"
+		"$source/i2pd" --version
+		;;
+	*)
+		make -C "$source" USE_UPNP=yes DEBUG=no -j"$(nproc)"
+		cp "$source/i2pd.exe" "$target"
+		;;
+esac
+
+rm -rf "$source" 2>/dev/null || true # what Docker has written belongs to root

@@ -6,11 +6,45 @@ description: A browser for I2P that makes all its users look alike and forgets e
 
 # Browse I2P and look like everybody else
 
-I2P Browser is Firefox and an [i2pd](https://i2pd.website) router in one folder. Start it and you are on I2P, without installing or setting up anything. Close it, and everything it knew about you is deleted.
+I2P Browser is Firefox and an [i2pd](https://i2pd.website) router in one. Start it and you are on I2P, without setting up anything. Close it, and everything it knew about you is deleted.
 
 I2P hides where you are. But a site can also recognize you by your browser: by your fonts, your screen, your language, your settings. That is why this browser borrows the privacy settings of [Tor Browser](https://www.torproject.org) and [LibreWolf](https://librewolf.net), and gives everybody the same answers.
 
 ![The start page, with links to well-known I2P sites](screenshot.png)
+
+## Download
+
+<table class="downloads">
+  <tr>
+    <th scope="row"><img src="systems/windows.svg" width="64" height="64" alt=""> Windows</th>
+    <td>
+      <a class="most" href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-amd64.zip">Most computers</a>
+      <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-arm64.zip">ARM computers</a>
+      <p>For Windows 10 or newer. Unpack the zip file and start <code>StartI2PBrowser.bat</code> in the new folder.</p>
+    </td>
+  </tr>
+  <tr>
+    <th scope="row"><img src="systems/macos.svg" width="64" height="64" alt=""> macOS</th>
+    <td>
+      <a class="most" href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-arm64.dmg">Apple chip</a>
+      <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-amd64.dmg">Intel chip</a>
+      <p>For macOS 12 or newer. Open the file and drag <em>I2P Browser</em> to your applications.</p>
+    </td>
+  </tr>
+  <tr>
+    <th scope="row"><img src="systems/linux.svg" width="64" height="64" alt=""> Linux</th>
+    <td>
+      <b>AppImage</b> <a class="most" href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.AppImage">AMD64</a> <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.AppImage">ARM64</a><br>
+      <b>Flatpak</b> <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.flatpak">AMD64</a> <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.flatpak">ARM64</a><br>
+      <b>tar</b> <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.tar.xz">AMD64</a> <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.tar.xz">ARM64</a>
+      <p>The AppImage is a single file for every distribution. Allow it to be executed, then start it. Install the Flatpak with <code>flatpak install</code> and the name of the file. The tar has a folder, start <code>start-i2p-browser.desktop</code> in it.</p>
+    </td>
+  </tr>
+</table>
+
+**Which one is mine?** Nearly all computers with Windows or Linux are AMD64, also if the chip is from Intel. ARM64 is for computers with a Snapdragon chip and for small boards like the Raspberry Pi. On a Mac, open *About This Mac* in the menu. If it says *Apple M1* or higher, you have an Apple chip.
+
+**A warning at the first start is normal.** Windows and macOS warn about programs without a paid certificate, and this one has none. On Windows choose *More info*, then *Run anyway*. On a Mac try to open it once, then go to *System Settings*, *Privacy & Security* and choose *Open Anyway*. To check that your file is the right one, compare it with the [checksums](https://github.com/i2p-browser/browser/releases/latest/download/SHA512SUMS).
 
 ## Goals
 
@@ -56,7 +90,7 @@ These are the levels of Tor Browser, with one difference. There, Safer only allo
 
 A fresh router knows nobody and is known by nobody. That is the safest choice, and the default. If you use the browser often, you can keep the router instead. It connects faster, because it still knows other routers and how well they work.
 
-It is stored in the folder `Router` next to the browser. The Flatpak has its own place for it, `~/.var/app/io.github.i2p_browser.browser/data/router`. The folder has the keys of the router and its list of other routers. It has no addresses of sites that you have opened, no cookies and nothing else from Firefox.
+It is stored in the folder `Router` next to the browser. For the AppImage and on a Mac this is inside of a folder `i2p-browser`, which is next to the file or the app. The Flatpak has its own place, `~/.var/app/io.github.i2p_browser.browser/data/router`. The folder has the keys of the router and its list of other routers. It has no addresses of sites that you have opened, no cookies and nothing else from Firefox.
 
 Sites can't recognize you by it, because they see a new I2P address in every session. Other routers can recognize it, even if you use it at another place. Start fresh if nobody should notice that. To get rid of the router, use the button in the question at the start, or delete the folder.
 
@@ -66,7 +100,7 @@ Sites can't recognize you by it, because they see a new I2P address in every ses
 | --- | --- |
 | Your address | An I2P address that is new in every session |
 | Your browser and system | Normal I2P sites get `MYOB/6.66 (AN/ON)`, which i2pd sends for everybody. Sites with HTTPS see Firefox on Windows, whatever you use. |
-| Your fonts | The fonts that come with the browser, never the ones you have |
+| Your fonts | The fonts that come with the browser, never the ones you have. On a Mac, Firefox can't do that, so there it gets the ones that every Mac has. |
 | Your window | A rounded size that many others have too |
 | Your language | English |
 | Your clock, screen or graphics card | Nothing, because it needs JavaScript to ask. If that is on, it gets the time of Iceland, a screen as large as the page, and a graphics card called "Mozilla". |
@@ -92,22 +126,23 @@ With JavaScript on, at the level Standard, we compared 148 values that scripts u
 * Your internet provider can see that you use I2P, but not what for.
 * A file that you open in another program can give you away, because that program doesn't use I2P.
 * On Windows, Firefox also writes a few things outside of its folder. The browser removes them at the end, but Windows itself may remember that a program was started.
+* The version for macOS is new. It is tested automatically, but macOS itself may also remember that a program was started, and nobody has looked at that yet.
 * Windows can only run one i2pd at a time. If you have your own and no Podman, close it first.
 * Nobody has audited this browser. It is a set of careful settings, not a guarantee.
 
 ## New versions
 
-A job looks for new versions of i2pd and Firefox every day. It builds the browser with them, starts it and checks that everything still works: the settings, the fonts, the hidden router, and that nothing is left after closing. If so, there is a new release for Linux and Windows, with a list of what has changed.
+A job looks for new versions of i2pd and Firefox every day. It builds the browser with them, starts it and checks that everything still works: the settings, the fonts, the hidden router, and that nothing is left after closing. If so, there is a new release for all systems, with a list of what has changed.
 
-The browser does not update itself. Download the new version, and take the folders `Downloads` and `Router` from the old one, if you have used them.
+The browser does not update itself. Download the new version, and take the folders `Downloads` and `Router` from the old one, if you have used them. A new AppImage or a new Mac app finds them, if you put it in the same place.
 
 ## Build it yourself
 
 * **Linux:** run `linux/build/build`, then open `start-i2p-browser.desktop` in `out/linux`.
 * **Windows:** start `windows\StartI2PBrowser.bat`. The first time it prepares everything itself, in `out\windows`.
-* **macOS:** run `macos/build/build`, then open `i2pbrowser-portable` in `out/macos`. There is no finished package for macOS, and at the moment nobody tests the browser there.
+* **macOS:** run `macos/build/build`, then open *I2P Browser* in `out/macos`.
 
-This downloads Firefox, the fonts and, if you need it, i2pd. The folders of the systems have more details, and `flatpak` shows how to make a Flatpak.
+This downloads Firefox, the fonts, NoScript and, if you need it, i2pd. The file `DOWNLOADS` has the address and the checksum of each part, so a version always consists of exactly the same things. There are no finished programs in the source code. The folders of the systems have more details, and `appimage` and `flatpak` show how to make these packages.
 
 If you want to check what the browser does, start in the folder `common`, which has everything that the systems share. `session.sh` runs a session from the first folder to the last deleted file. On Windows, `start.ps1` does that. `i2pbrowser.cfg` has all the settings, with the reasons. `I2pBrowser.sys.mjs` is all that was added to Firefox: the start page, two questions, three buttons and a filter for requests.
 

@@ -1,8 +1,11 @@
 name: Release
 
 # Builds the browser for every new tag, tests it and publishes what has passed the test.
-# Started by hand for a branch, it only builds and tests. This is for Linux and Windows,
-# there is no package for macOS.
+# Started by hand for a branch, it only builds and tests. Linux, Windows and macOS are built at
+# the same time, for AMD64 and ARM64, each on a computer of that kind.
+#
+# The files have no version in their names, so that a link to the newest release always works:
+# https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-amd64.zip
 
 on:
   push:
@@ -11,15 +14,25 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   I2PD_NO_PODMAN: 1 # the packages must contain i2pd, not everybody has Podman
 
 jobs:
   linux:
-    name: Linux
-    runs-on: ubuntu-latest
+    name: Linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - { arch: amd64, runner: ubuntu-latest }
+        - { arch: arm64, runner: ubuntu-24.04-arm }
+
+    env:
+      NAME: i2p-browser-linux-${{ matrix.arch }}
 
     steps:
     - name: Checkout
@@ -33,7 +46,7 @@ jobs:
     - name: Pack
       run: |
         mv out/linux i2p-browser
-        tar cJf "i2p-browser-$(node -p 'require("./package.json").version')-linux-x86_64.tar.xz" i2p-browser
+        tar cJf "$NAME.tar.xz" i2p-browser
 
     - name: Test
       run: scripts/smoke-test.py i2p-browser/browser/start-i2p-browser --verbose
@@ -46,57 +59,89 @@ jobs:
     - name: Upload
       uses: actions/upload-artifact@v7
       with:
-        name: linux
+        name: linux-${{ matrix.arch }}
         path: i2p-browser-*.tar.xz
         if-no-files-found: error
 
-  flatpak:
-    name: Flatpak
-    needs: linux
-    runs-on: ubuntu-latest
+    - name: Prepare the AppImage and the Flatpak
+      run: |
+        sudo apt-get update
+        sudo apt-get install --yes flatpak flatpak-builder fuse3 squashfs-tools
+        # Ubuntu does not let programs make their own sandbox
+        sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
+        mv i2p-browser out/linux
 
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v7
+    - name: Build the AppImage
+      run: appimage/build
 
-    - name: Download the Linux package
-      uses: actions/download-artifact@v8
+    - name: Test the AppImage
+      run: scripts/smoke-test.py "out/$NAME.AppImage" --verbose
+
+    - name: Upload the AppImage
+      uses: actions/upload-artifact@v7
       with:
-        name: linux
+        name: appimage-${{ matrix.arch }}
+        path: out/i2p-browser-*.AppImage
+        if-no-files-found: error
 
-    - name: Build
+    # A problem with the AppImage does not hold back the Flatpak
+    - name: Build the Flatpak
+      if: ${{ !cancelled() }}
       env:
         FLATHUB: https://dl.flathub.org/repo/flathub.flatpakrepo
       run: |
-        sudo apt-get update
-        sudo apt-get install --yes flatpak flatpak-builder
-        # Ubuntu does not let programs make their own sandbox
-        sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
-        mkdir -p out/linux
-        tar xf i2p-browser-*.tar.xz -C out/linux --strip-components=1
         flatpak remote-add --user flathub "$FLATHUB"
         flatpak-builder --user --install --install-deps-from=flathub --disable-rofiles-fuse \
           --repo=out/repo out/flatpak flatpak/io.github.i2p_browser.browser.yml
         flatpak build-bundle --runtime-repo="$FLATHUB" out/repo \
-          "i2p-browser-$(node -p 'require("./package.json").version')-linux-x86_64.flatpak" io.github.i2p_browser.browser stable
+          "$NAME.flatpak" io.github.i2p_browser.browser stable
 
-    - name: Test
+    - name: Test the Flatpak
+      if: ${{ !cancelled() }}
       run: scripts/smoke-test.py flatpak run io.github.i2p_browser.browser
 
-    - name: Upload
+    - name: Upload the Flatpak
       uses: actions/upload-artifact@v7
       with:
-        name: flatpak
+        name: flatpak-${{ matrix.arch }}
         path: i2p-browser-*.flatpak
         if-no-files-found: error
 
   windows:
-    name: Windows
-    runs-on: windows-latest
+    name: Windows ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - { arch: amd64, runner: windows-latest }
+        - { arch: arm64, runner: windows-11-arm }
 
     steps:
     - name: Checkout
       uses: actions/checkout@v7
+
+    # i2pd has no download for ARM64. These are the packages that its own workflow uses.
+    - name: Install what i2pd needs
+      if: matrix.arch == 'arm64'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: CLANGARM64
+        update: true
+        install: >-
+          base-devel
+          git
+          mingw-w64-clang-aarch64-boost
+          mingw-w64-clang-aarch64-clang
+          mingw-w64-clang-aarch64-gcc-compat
+          mingw-w64-clang-aarch64-miniupnpc
+          mingw-w64-clang-aarch64-openssl
+
+    - name: Build i2pd
+      if: matrix.arch == 'arm64'
+      shell: msys2 {0}
+      run: scripts/build-i2pd
 
     - name: Build
       shell: cmd
@@ -106,7 +151,7 @@ jobs:
       shell: bash
       run: |
         mv out/windows i2p-browser
-        tar czf "i2p-browser-$(node -p 'require("./package.json").version')-windows-x86_64.tar.gz" i2p-browser
+        7z a -tzip -mx=9 i2p-browser-windows-${{ matrix.arch }}.zip i2p-browser
 
     - name: Test
       shell: cmd
@@ -115,14 +160,56 @@ jobs:
     - name: Upload
       uses: actions/upload-artifact@v7
       with:
-        name: windows
-        path: i2p-browser-*.tar.gz
+        name: windows-${{ matrix.arch }}
+        path: i2p-browser-*.zip
+        if-no-files-found: error
+
+  macos:
+    name: macOS ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - { arch: amd64, runner: macos-15-intel }
+        - { arch: arm64, runner: macos-15 }
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Build i2pd
+      if: matrix.arch == 'arm64' # the download is for Intel only
+      run: scripts/build-i2pd
+
+    - name: Build
+      run: macos/build/build
+
+    - name: Pack
+      run: |
+        ln -s /Applications out/macos/Applications # to drag the app there
+        # Sometimes macOS is still busy with the new files
+        for _ in 1 2 3; do
+          hdiutil create -ov -volname "I2P Browser" -srcfolder out/macos -format ULMO \
+            i2p-browser-macos-${{ matrix.arch }}.dmg && break
+          sleep 10
+        done
+
+    - name: Test
+      run: scripts/smoke-test.py "out/macos/I2P Browser.app/Contents/MacOS/i2p-browser"
+
+    - name: Upload
+      uses: actions/upload-artifact@v7
+      with:
+        name: macos-${{ matrix.arch }}
+        path: i2p-browser-*.dmg
         if-no-files-found: error
 
   publish:
     name: Publish
-    needs: [linux, flatpak, windows]
-    # One system that failed does not hold back the others
+    needs: [linux, windows, macos]
+    # One package that failed does not hold back the others
     if: ${{ !cancelled() && github.ref_type == 'tag' }}
     runs-on: ubuntu-latest
     permissions:
@@ -151,9 +238,11 @@ jobs:
         $changes"
         cd packages
         sha512sum i2p-browser-* > SHA512SUMS
+        # It stays a draft until all files are there, because the links lead to the newest release
         gh release view "$TAG" ||
-          gh release create "$TAG" --verify-tag --title "I2P Browser ${TAG#v}" --notes "$notes"
+          gh release create "$TAG" --verify-tag --draft --title "I2P Browser ${TAG#v}" --notes "$notes"
         gh release upload "$TAG" i2p-browser-* SHA512SUMS --clobber
+        gh release edit "$TAG" --draft=false
 
     - name: Show the new version on the documentation page
       env:
