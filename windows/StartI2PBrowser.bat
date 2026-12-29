@@ -14,4 +14,4 @@ if exist build\build.cmd (
 	cd ..\out\windows
 )
 
-start "I2Pd Browser" /min powershell -NoProfile -ExecutionPolicy Bypass -File start.ps1 %*
+start "I2P Browser" /min powershell -NoProfile -ExecutionPolicy Bypass -File start.ps1 %*

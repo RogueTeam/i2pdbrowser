@@ -6,14 +6,14 @@
 <title>{{ page.title }}</title>
 <meta name="description" content="{{ page.description }}">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="mask.png">
+<link rel="icon" href="logo.svg">
 <style>
   /* No scripts and nothing from other servers, like the browser itself.
      The colours come from the mask. */
   :root {
     --stage: #35103f;
     --on-stage: #f6eafa;
-    --mask: #e9a55f;
+    --mask: #f2a94e;
     --paper: #fff;
     --ink: #2a1531;
     --quiet: #6b5573;
@@ -46,14 +46,14 @@
   .bar strong { font: 600 1.25rem/1.3 var(--serif); margin-right: auto; }
   .bar a { color: inherit; }
   .bar .download { background: var(--mask); color: #2a1531; font-weight: 600; text-decoration: none; padding: .4rem 1.1rem; border-radius: 4px; }
-  .bar .download:hover { background: #f4bb80; }
+  .bar .download:hover { background: #ffc970; }
   @media (max-width: 40rem) { .bar a:not(.download) { order: 1; } }
   .crowd {
     --size: clamp(4.5rem, 11vw, 7.5rem);
     height: calc(var(--size) * 1.8);
     background:
-      url(mask.png) 50% 100% / var(--size) repeat-x,
-      url(mask.png) calc(50% + var(--size) / 2) 0 / var(--size) repeat-x;
+      url(mask.svg) 50% 100% / var(--size) repeat-x,
+      url(mask.svg) calc(50% + var(--size) / 2) 0 / var(--size) repeat-x;
   }
   .stage p { font: 1.3rem/1.4 var(--serif); margin: 0; padding: .75rem clamp(1.25rem, 5vw, 4rem) 1.5rem; text-align: center; }
 
@@ -80,6 +80,7 @@
   code { font: .9em ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; background: var(--tint); padding: .1em .3em; border-radius: 3px; overflow-wrap: break-word; user-select: all; }
   img { max-width: 100%; height: auto; }
   main img { display: block; margin: 2rem 0; border: 1px solid var(--line); border-radius: 6px; }
+  main img.coin { display: inline; margin: 0; border: 0; vertical-align: -.3em; }
 
   /* A session has an order, so its steps have big numbers */
   main ol { list-style: none; padding: 0; counter-reset: step; }
@@ -106,7 +107,7 @@
 
 <header class="stage">
   <nav class="bar" aria-label="Project">
-    <strong>I2Pd Browser</strong>
+    <strong>I2P Browser</strong>
     <a href="{{ site.github.repository_url }}">Source code</a>
     <a href="{{ site.github.repository_url }}/issues">Report a problem</a>
     <a class="download" href="{{ site.github.repository_url }}/releases">Download <span>1.4.1</span></a>

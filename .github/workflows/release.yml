@@ -32,22 +32,22 @@ jobs:
 
     - name: Pack
       run: |
-        mv out/linux i2pdbrowser
-        tar cJf "i2pdbrowser-$(node -p 'require("./package.json").version')-linux-x86_64.tar.xz" i2pdbrowser
+        mv out/linux i2p-browser
+        tar cJf "i2p-browser-$(node -p 'require("./package.json").version')-linux-x86_64.tar.xz" i2p-browser
 
     - name: Test
-      run: scripts/smoke-test.py i2pdbrowser/browser/start-i2pd-browser --verbose
+      run: scripts/smoke-test.py i2p-browser/browser/start-i2p-browser --verbose
 
     - name: Test with the i2pd container
       env:
         I2PD_NO_PODMAN: ''
-      run: scripts/smoke-test.py i2pdbrowser/browser/start-i2pd-browser --verbose
+      run: scripts/smoke-test.py i2p-browser/browser/start-i2p-browser --verbose
 
     - name: Upload
       uses: actions/upload-artifact@v7
       with:
         name: linux
-        path: i2pdbrowser-*.tar.xz
+        path: i2p-browser-*.tar.xz
         if-no-files-found: error
 
   flatpak:
@@ -73,21 +73,21 @@ jobs:
         # Ubuntu does not let programs make their own sandbox
         sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
         mkdir -p out/linux
-        tar xf i2pdbrowser-*.tar.xz -C out/linux --strip-components=1
+        tar xf i2p-browser-*.tar.xz -C out/linux --strip-components=1
         flatpak remote-add --user flathub "$FLATHUB"
         flatpak-builder --user --install --install-deps-from=flathub --disable-rofiles-fuse \
-          --repo=out/repo out/flatpak flatpak/website.i2pd.i2pdbrowser.yml
+          --repo=out/repo out/flatpak flatpak/io.github.i2p_browser.browser.yml
         flatpak build-bundle --runtime-repo="$FLATHUB" out/repo \
-          "i2pdbrowser-$(node -p 'require("./package.json").version')-linux-x86_64.flatpak" website.i2pd.i2pdbrowser stable
+          "i2p-browser-$(node -p 'require("./package.json").version')-linux-x86_64.flatpak" io.github.i2p_browser.browser stable
 
     - name: Test
-      run: scripts/smoke-test.py flatpak run website.i2pd.i2pdbrowser
+      run: scripts/smoke-test.py flatpak run io.github.i2p_browser.browser
 
     - name: Upload
       uses: actions/upload-artifact@v7
       with:
         name: flatpak
-        path: i2pdbrowser-*.flatpak
+        path: i2p-browser-*.flatpak
         if-no-files-found: error
 
   windows:
@@ -105,18 +105,18 @@ jobs:
     - name: Pack
       shell: bash
       run: |
-        mv out/windows i2pdbrowser
-        tar czf "i2pdbrowser-$(node -p 'require("./package.json").version')-windows-x86_64.tar.gz" i2pdbrowser
+        mv out/windows i2p-browser
+        tar czf "i2p-browser-$(node -p 'require("./package.json").version')-windows-x86_64.tar.gz" i2p-browser
 
     - name: Test
       shell: cmd
-      run: python scripts\smoke-test.py i2pdbrowser\StartI2PdBrowser.bat
+      run: python scripts\smoke-test.py i2p-browser\StartI2PBrowser.bat
 
     - name: Upload
       uses: actions/upload-artifact@v7
       with:
         name: windows
-        path: i2pdbrowser-*.tar.gz
+        path: i2p-browser-*.tar.gz
         if-no-files-found: error
 
   publish:
@@ -150,10 +150,10 @@ jobs:
         notes="Firefox $(cat FIREFOX_VERSION), i2pd $(cat I2PD_VERSION)
         $changes"
         cd packages
-        sha512sum i2pdbrowser-* > SHA512SUMS
+        sha512sum i2p-browser-* > SHA512SUMS
         gh release view "$TAG" ||
-          gh release create "$TAG" --verify-tag --title "I2Pd Browser ${TAG#v}" --notes "$notes"
-        gh release upload "$TAG" i2pdbrowser-* SHA512SUMS --clobber
+          gh release create "$TAG" --verify-tag --title "I2P Browser ${TAG#v}" --notes "$notes"
+        gh release upload "$TAG" i2p-browser-* SHA512SUMS --clobber
 
     - name: Show the new version on the documentation page
       env:

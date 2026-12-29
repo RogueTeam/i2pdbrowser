@@ -2,7 +2,7 @@
 # This file is part of Purple i2pd project and licensed under BSD3
 # See full license text in LICENSE file at top of project tree
 
-# Runs the browser together with its own i2pd. Started by StartI2PdBrowser.bat.
+# Runs the browser together with its own i2pd. Started by StartI2PBrowser.bat.
 #
 # All that both of them write goes to the folder "session", which is deleted when the
 # browser is closed. Only a router that the user wants to keep is stored, in "Router".
@@ -14,7 +14,7 @@ $session = Join-Path $PSScriptRoot 'session'
 $firefox = Join-Path $PSScriptRoot 'Firefox\App\Firefox\firefox.exe'
 $i2pd = Join-Path $PSScriptRoot 'i2pd\i2pd.exe'
 $stored = Join-Path $PSScriptRoot 'Router'
-$container = 'i2pdbrowser'
+$container = 'i2pbrowser'
 
 # Keep the router hidden: it is not listed in the network database, publishes no
 # address, opens no port on the home router and carries no traffic for others.
@@ -216,9 +216,9 @@ if (Get-OwnProcess firefox) {
     exit # the browser is already running
 }
 
-$Host.UI.RawUI.WindowTitle = 'I2Pd Browser'
+$Host.UI.RawUI.WindowTitle = 'I2P Browser'
 Write-Host @'
-I2Pd Browser is running.
+I2P Browser is running.
 
 This window waits until the browser is closed. Then it stops i2pd, deletes all data of
 this session and closes by itself.
@@ -227,8 +227,8 @@ this session and closes by itself.
 $addresses = $args
 $env:TEMP = $env:TMP = Join-Path $session 'tmp'
 $env:MOZ_APP_DATA = $env:MOZ_LOCAL_APP_DATA = Join-Path $session 'app'
-$env:I2PDBROWSER_DOWNLOADS = Join-Path $PSScriptRoot 'Downloads'
-$env:I2PDBROWSER_STORED_ROUTER = $stored
+$env:I2PBROWSER_DOWNLOADS = Join-Path $PSScriptRoot 'Downloads'
+$env:I2PBROWSER_STORED_ROUTER = $stored
 $newIdentity = $false
 
 do {
@@ -238,13 +238,13 @@ do {
     if ($newIdentity) { Set-Content 'session\router' 'fresh' }
     $running = $keep = $null
     $proxyPort, $consolePort = Get-RandomPort
-    $env:I2PDBROWSER_PROXY_PORT = $proxyPort
-    $env:I2PDBROWSER_CONSOLE_PORT = $consolePort
+    $env:I2PBROWSER_PROXY_PORT = $proxyPort
+    $env:I2PBROWSER_CONSOLE_PORT = $consolePort
 
     # The security level is only for this session. To change it, Firefox leaves a new one
     # and ends.
-    $env:I2PDBROWSER_SECURITY_LEVEL = 'safest'
-    while ($env:I2PDBROWSER_SECURITY_LEVEL) {
+    $env:I2PBROWSER_SECURITY_LEVEL = 'safest'
+    while ($env:I2PBROWSER_SECURITY_LEVEL) {
         Remove-Folder 'session\profile'
         Copy-Item Firefox\App\DefaultData\profile session -Recurse
         $browser = Start-Process $firefox -NoNewWindow -PassThru -ArgumentList (@(
@@ -260,7 +260,7 @@ do {
             }
             Start-Sleep -Milliseconds 300
         }
-        $env:I2PDBROWSER_SECURITY_LEVEL =
+        $env:I2PBROWSER_SECURITY_LEVEL =
             Get-Content 'session\security-level' -ErrorAction SilentlyContinue
         Remove-Item 'session\security-level' -ErrorAction SilentlyContinue
     }

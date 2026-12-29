@@ -9,8 +9,8 @@ unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 # Files that the user saves go next to the browser, if that is possible, and so does the
 # router if the user wants to keep it
 if [ -w "$root" ]; then
-    export I2PDBROWSER_DOWNLOADS="$root/Downloads"
-    export I2PDBROWSER_STORED_ROUTER="$root/Router"
+    export I2PBROWSER_DOWNLOADS="$root/Downloads"
+    export I2PBROWSER_STORED_ROUTER="$root/Router"
 fi
 
 # A random port that nobody uses. The range is below the ports that Linux and macOS
@@ -27,7 +27,7 @@ random_port () {
 # Delete what is left of sessions that did not end normally, like after a crash
 remove_old_sessions () {
     local old
-    for old in "$tmp"/i2pdbrowser.*; do
+    for old in "$tmp"/i2pbrowser.*; do
         if [ -O "$old" ] && ! kill -0 "$(cat "$old/pid")"; then
             "$root/i2pd/i2pd" clean "$old"
             rm -rf -- "$old"
@@ -42,9 +42,9 @@ start_router () {
     until [ -e "$state/end" ]; do
         if [ -e "$state/router" ]; then
             store=
-            [ "$(cat "$state/router")" != stored ] || store="$I2PDBROWSER_STORED_ROUTER"
-            "$root/i2pd/i2pd" start "$state" "$I2PDBROWSER_PROXY_PORT" \
-                "$I2PDBROWSER_CONSOLE_PORT" "$store" > "$state/message" && return
+            [ "$(cat "$state/router")" != stored ] || store="$I2PBROWSER_STORED_ROUTER"
+            "$root/i2pd/i2pd" start "$state" "$I2PBROWSER_PROXY_PORT" \
+                "$I2PBROWSER_CONSOLE_PORT" "$store" > "$state/message" && return
             mv "$state/message" "$state/problem"
             rm "$state/router"
         fi
@@ -57,7 +57,7 @@ start_router () {
 # identity.
 run_session () (
     browser=
-    state="$(mktemp -d "$tmp/i2pdbrowser.XXXXXXXX")" || exit 1
+    state="$(mktemp -d "$tmp/i2pbrowser.XXXXXXXX")" || exit 1
     sh -c 'echo "$PPID"' > "$state/pid"
 
     end_session () {
@@ -72,17 +72,17 @@ run_session () (
     # More signals are ignored then, they would stop the clean-up half way
     trap 'trap "" HUP INT TERM; exit 1' HUP INT TERM
 
-    I2PDBROWSER_PROXY_PORT="$(random_port)"
-    I2PDBROWSER_CONSOLE_PORT="$(random_port)"
-    export I2PDBROWSER_PROXY_PORT I2PDBROWSER_CONSOLE_PORT
+    I2PBROWSER_PROXY_PORT="$(random_port)"
+    I2PBROWSER_CONSOLE_PORT="$(random_port)"
+    export I2PBROWSER_PROXY_PORT I2PBROWSER_CONSOLE_PORT
     [ -z "$router" ] || echo "$router" > "$state/router"
     start_router &
 
     # The security level is only for this session. To change it, Firefox leaves a new one
     # and ends.
     mkdir "$state/home" "$state/tmp"
-    export I2PDBROWSER_SECURITY_LEVEL=safest
-    while [ -n "$I2PDBROWSER_SECURITY_LEVEL" ]; do
+    export I2PBROWSER_SECURITY_LEVEL=safest
+    while [ -n "$I2PBROWSER_SECURITY_LEVEL" ]; do
         rm -rf "$state/profile"
         cp -R data "$state/profile"
         # The last two are for macOS, where Firefox does not look at HOME
@@ -93,7 +93,7 @@ run_session () (
         wait "$browser"
         browser=
         set -- # the addresses were only for the first start
-        I2PDBROWSER_SECURITY_LEVEL="$(cat "$state/security-level" 2>/dev/null)"
+        I2PBROWSER_SECURITY_LEVEL="$(cat "$state/security-level" 2>/dev/null)"
         rm -f "$state/security-level"
     done
 

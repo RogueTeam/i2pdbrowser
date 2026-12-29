@@ -1,12 +1,12 @@
 ---
 layout: default
-title: I2Pd Browser
+title: I2P Browser
 description: A browser for I2P that makes all its users look alike and forgets everything when you close it.
 ---
 
 # Browse I2P and look like everybody else
 
-I2Pd Browser is Firefox and an [i2pd](https://i2pd.website) router in one folder. Start it and you are on I2P, without installing or setting up anything. Close it, and everything it knew about you is deleted.
+I2P Browser is Firefox and an [i2pd](https://i2pd.website) router in one folder. Start it and you are on I2P, without installing or setting up anything. Close it, and everything it knew about you is deleted.
 
 I2P hides where you are. But a site can also recognize you by your browser: by your fonts, your screen, your language, your settings. That is why this browser borrows the privacy settings of [Tor Browser](https://www.torproject.org) and [LibreWolf](https://librewolf.net), and gives everybody the same answers.
 
@@ -56,7 +56,7 @@ These are the levels of Tor Browser, with one difference. There, Safer only allo
 
 A fresh router knows nobody and is known by nobody. That is the safest choice, and the default. If you use the browser often, you can keep the router instead. It connects faster, because it still knows other routers and how well they work.
 
-It is stored in the folder `Router` next to the browser. The Flatpak has its own place for it, `~/.var/app/website.i2pd.i2pdbrowser/data/router`. The folder has the keys of the router and its list of other routers. It has no addresses of sites that you have opened, no cookies and nothing else from Firefox.
+It is stored in the folder `Router` next to the browser. The Flatpak has its own place for it, `~/.var/app/io.github.i2p_browser.browser/data/router`. The folder has the keys of the router and its list of other routers. It has no addresses of sites that you have opened, no cookies and nothing else from Firefox.
 
 Sites can't recognize you by it, because they see a new I2P address in every session. Other routers can recognize it, even if you use it at another place. Start fresh if nobody should notice that. To get rid of the router, use the button in the question at the start, or delete the folder.
 
@@ -103,23 +103,24 @@ The browser does not update itself. Download the new version, and take the folde
 
 ## Build it yourself
 
-* **Linux:** run `linux/build/build`, then open `start-i2pd-browser.desktop` in `out/linux`.
-* **Windows:** start `windows\StartI2PdBrowser.bat`. The first time it prepares everything itself, in `out\windows`.
-* **macOS:** run `macos/build/build`, then open `i2pdbrowser-portable` in `out/macos`. There is no finished package for macOS, and at the moment nobody tests the browser there.
+* **Linux:** run `linux/build/build`, then open `start-i2p-browser.desktop` in `out/linux`.
+* **Windows:** start `windows\StartI2PBrowser.bat`. The first time it prepares everything itself, in `out\windows`.
+* **macOS:** run `macos/build/build`, then open `i2pbrowser-portable` in `out/macos`. There is no finished package for macOS, and at the moment nobody tests the browser there.
 
 This downloads Firefox, the fonts and, if you need it, i2pd. The folders of the systems have more details, and `flatpak` shows how to make a Flatpak.
 
-If you want to check what the browser does, start in the folder `common`, which has everything that the systems share. `session.sh` runs a session from the first folder to the last deleted file. On Windows, `start.ps1` does that. `i2pdbrowser.cfg` has all the settings, with the reasons. `I2pdBrowser.sys.mjs` is all that was added to Firefox: the start page, two questions, three buttons and a filter for requests.
+If you want to check what the browser does, start in the folder `common`, which has everything that the systems share. `session.sh` runs a session from the first folder to the last deleted file. On Windows, `start.ps1` does that. `i2pbrowser.cfg` has all the settings, with the reasons. `I2pBrowser.sys.mjs` is all that was added to Firefox: the start page, two questions, three buttons and a filter for requests.
 
 ## Donate
 
 The browser is free. If you like it, you can support the work on it:
 
-* **Bitcoin:** `bc1q4y5h5pmandahz78r4s44kdka0qk4wwzaxv8ww9`
-* **Ethereum:** `0xA96650d94A689e1169aaC002Aa809D4F30b1B9CF`
+* <img class="coin" src="coins/monero.svg" width="22" height="22" alt=""> **Monero:** `48RPQ6NBL7p25dA5nTVBpoEV9wja1juQiG5NEPofJN8ucFSvqTqc44fEt3Xh15aKHSKhYn49XmSmtW4ZS17AaR1HBtDFZEw`
+* <img class="coin" src="coins/bitcoin.svg" width="22" height="22" alt=""> **Bitcoin:** `bc1q4y5h5pmandahz78r4s44kdka0qk4wwzaxv8ww9`
+* <img class="coin" src="coins/ethereum.svg" width="22" height="22" alt=""> **Ethereum:** `0xA96650d94A689e1169aaC002Aa809D4F30b1B9CF`
 
-Payments with Bitcoin and Ethereum are public, so a donation can be traced back to you.
+Payments with Monero are private. Payments with Bitcoin and Ethereum are public, so a donation can be traced back to you.
 
 ## Thanks
 
-I2Pd Browser is a fork of [i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser) by the PurpleI2P project. It stands on the work of Mozilla, the Tor Project, Mullvad, LibreWolf and NoScript, but has no connection with them. The scripts have a BSD license, Firefox has the MPL, NoScript the GPL and the fonts the Open Font License.
+I2P Browser is a fork of [i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser) by the PurpleI2P project. It stands on the work of Mozilla, the Tor Project, Mullvad, LibreWolf and NoScript, but has no connection with them. The scripts have a BSD license, Firefox has the MPL, NoScript the GPL and the fonts the Open Font License.

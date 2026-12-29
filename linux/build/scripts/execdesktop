@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-I2PDB_START_PROG="$(grep '^X-I2PdBrowser-ExecShell' $1 | tail -1 | sed 's/^X-I2PdBrowser-ExecShell=//' | sed 's/%.//')"
+I2PDB_START_PROG="$(grep '^X-I2PBrowser-ExecShell' $1 | tail -1 | sed 's/^X-I2PBrowser-ExecShell=//' | sed 's/%.//')"
 
 shift
 

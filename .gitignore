@@ -5,6 +5,9 @@
 /*.7z
 /*.exe
 
+# Comes with a tar of changes and is only run once
+/remove-old-files.sh
+
 # Hash sums
 /SHA512SUMS*
 

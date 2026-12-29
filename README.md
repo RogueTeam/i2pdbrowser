@@ -1,23 +1,25 @@
 <p align="center">
-  <img src="docs/mask.png" width="72" alt="">
-  <img src="docs/mask.png" width="72" alt="">
-  <img src="docs/mask.png" width="72" alt="">
-  <img src="docs/mask.png" width="72" alt="">
-  <img src="docs/mask.png" width="72" alt="">
-  <img src="docs/mask.png" width="72" alt="">
-  <img src="docs/mask.png" width="72" alt="">
-  <img src="docs/mask.png" width="72" alt="">
+  <img src="docs/logo.svg" width="72" alt="">
+  <img src="docs/logo.svg" width="72" alt="">
+  <img src="docs/logo.svg" width="72" alt="">
+  <img src="docs/logo.svg" width="72" alt="">
+  <img src="docs/logo.svg" width="72" alt="">
+  <img src="docs/logo.svg" width="72" alt="">
+  <img src="docs/logo.svg" width="72" alt="">
+  <img src="docs/logo.svg" width="72" alt="">
   <br>
   <b>One of these is you.</b>
 </p>
 
-# I2Pd Browser
+# I2P Browser
 
 [![Version](docs/version.svg)](../../releases/latest)
 
 Browse I2P, look like everybody else and leave nothing behind.
 
-I2Pd Browser is Firefox and an [i2pd](https://i2pd.website) router in one folder. Start it and you are on I2P, without installing or setting up anything. Close it, and everything it knew about you is deleted.
+I2P Browser is Firefox and an [i2pd](https://i2pd.website) router in one folder. Start it and you are on I2P, without installing or setting up anything. Close it, and everything it knew about you is deleted.
+
+This is an independent project. It is not associated with i2pd, or with the I2P project and its Java router.
 
 I2P hides where you are. But a site can also recognize you by your browser: by your fonts, your screen, your language, your settings. That is why this browser borrows its privacy settings from [Tor Browser](https://www.torproject.org) and [LibreWolf](https://librewolf.net), and gives everybody the same answers.
 
@@ -39,9 +41,9 @@ The [documentation](docs/index.md) explains how all of this works, what a site s
 
 Get the package for your system from the [releases](../../releases), unpack it and start:
 
-* **Linux:** `start-i2pd-browser.desktop`
-* **Windows 10 or newer:** `StartI2PdBrowser.bat`
-* **Flatpak:** install the file with `flatpak install` and start *I2Pd Browser* from the menu.
+* **Linux:** `start-i2p-browser.desktop`
+* **Windows 10 or newer:** `StartI2PBrowser.bat`
+* **Flatpak:** install the file with `flatpak install` and start *I2P Browser* from the menu.
 
 The first page takes a minute or two, because i2pd has to find its way into the network.
 
@@ -51,15 +53,21 @@ To build it yourself, see the folders [linux](linux), [windows](windows) and [fl
 
 ## Donate
 
-If you like the browser, you can support the work on it.
+If you like the browser, you can support the work on it. Payments with Monero are private. Payments with Bitcoin and Ethereum are public.
 
-Bitcoin:
+<img src="docs/coins/monero.svg" width="20" align="absmiddle" alt=""> **Monero**
+
+```
+48RPQ6NBL7p25dA5nTVBpoEV9wja1juQiG5NEPofJN8ucFSvqTqc44fEt3Xh15aKHSKhYn49XmSmtW4ZS17AaR1HBtDFZEw
+```
+
+<img src="docs/coins/bitcoin.svg" width="20" align="absmiddle" alt=""> **Bitcoin**
 
 ```
 bc1q4y5h5pmandahz78r4s44kdka0qk4wwzaxv8ww9
 ```
 
-Ethereum:
+<img src="docs/coins/ethereum.svg" width="20" align="absmiddle" alt=""> **Ethereum**
 
 ```
 0xA96650d94A689e1169aaC002Aa809D4F30b1B9CF
@@ -67,4 +75,4 @@ Ethereum:
 
 ---
 
-A fork of [PurpleI2P/i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser). Not connected with Mozilla, the Tor Project or LibreWolf.
+Started as a fork of [PurpleI2P/i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser). Not connected with Mozilla, the Tor Project or LibreWolf either.

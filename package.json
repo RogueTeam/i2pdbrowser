@@ -1,7 +1,7 @@
 {
-  "name": "i2pdbrowser",
+  "name": "i2pbrowser",
   "version": "1.4.1",
-  "description": "Only holds the version of I2Pd Browser and the tool that raises it",
+  "description": "Only holds the version of I2P Browser and the tool that raises it",
   "private": true,
   "license": "BSD-3-Clause",
   "scripts": {
@@ -25,7 +25,7 @@
         "updater": "scripts/version-in-page.js"
       },
       {
-        "filename": "common/preferences/i2pdbrowser/home.html",
+        "filename": "common/preferences/i2pbrowser/home.html",
         "updater": "scripts/version-in-page.js"
       }
     ]

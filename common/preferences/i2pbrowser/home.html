@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>I2Pd Browser</title>
+<title>I2P Browser</title>
+<link rel="icon" href="logo.png">
 <style>
   :root { color-scheme: light dark; }
   body { font: 16px/1.5 sans-serif; max-width: 70rem; margin: 0 auto; padding: 2.5rem 1.5rem 1.5rem; }
   h1 { font-size: 1.9rem; margin: 0 0 .25rem; }
   h2 { font-size: 1rem; margin: 0 0 .5rem; }
   p { margin: 0 0 .5rem; }
+  header { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; }
   form { display: flex; gap: .5rem; margin: 1.25rem 0 2.25rem; }
   input { flex: 1; font: inherit; padding: .55rem .8rem; border: 1px solid GrayText; border-radius: 6px; }
   button { font: inherit; padding: .55rem 1.2rem; border: 1px solid GrayText; border-radius: 6px; }
@@ -19,19 +21,25 @@
   a { color: LinkText; text-decoration: none; }
   a:hover, a:focus { text-decoration: underline; }
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2.5rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgb(128 128 128 / .4); }
-  footer dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; }
+  footer dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; align-items: center; }
+  footer dt { display: flex; align-items: center; gap: .5rem; }
   footer dd { margin: 0; }
   footer p { margin: 0; color: GrayText; }
-  code { font: 1rem monospace; overflow-wrap: anywhere; user-select: all; }
+  code { font: .85rem monospace; overflow-wrap: anywhere; user-select: all; }
 </style>
 </head>
 <body>
-<h1>Welcome to I2P</h1>
-<p>The first page can take a minute or two, until your router knows its way. The second tab
-shows the i2pd console and its connection status.</p>
-<p>Every session starts without JavaScript. If a site needs it, turn it on with the shield in the
-toolbar. When you close the browser, everything except your downloads and a stored router is
-deleted.</p>
+<header>
+  <img src="logo.png" alt="" width="80" height="80">
+  <div>
+    <h1>Welcome to I2P</h1>
+    <p>The first page can take a minute or two, until your router knows its way. The second tab
+    shows the i2pd console and its connection status.</p>
+    <p>Every session starts without JavaScript. If a site needs it, turn it on with the shield in
+    the toolbar. When you close the browser, everything except your downloads and a stored router
+    is deleted.</p>
+  </div>
+</header>
 
 <form action="http://legwork.i2p/yacysearch.html">
   <input type="search" name="query" placeholder="Search I2P with legwork.i2p" aria-label="Search I2P">
@@ -81,11 +89,12 @@ deleted.</p>
   <section>
     <h2>Donate</h2>
     <dl>
-      <dt>Bitcoin</dt><dd><code>bc1q4y5h5pmandahz78r4s44kdka0qk4wwzaxv8ww9</code></dd>
-      <dt>Ethereum</dt><dd><code>0xA96650d94A689e1169aaC002Aa809D4F30b1B9CF</code></dd>
+      <dt><img src="monero.png" alt="" width="24" height="24">Monero</dt><dd><code>48RPQ6NBL7p25dA5nTVBpoEV9wja1juQiG5NEPofJN8ucFSvqTqc44fEt3Xh15aKHSKhYn49XmSmtW4ZS17AaR1HBtDFZEw</code></dd>
+      <dt><img src="bitcoin.png" alt="" width="24" height="24">Bitcoin</dt><dd><code>bc1q4y5h5pmandahz78r4s44kdka0qk4wwzaxv8ww9</code></dd>
+      <dt><img src="ethereum.png" alt="" width="24" height="24">Ethereum</dt><dd><code>0xA96650d94A689e1169aaC002Aa809D4F30b1B9CF</code></dd>
     </dl>
   </section>
-  <p>I2Pd Browser <span>1.4.1</span></p>
+  <p>I2P Browser <span>1.4.1</span></p>
 </footer>
 </body>
 </html>

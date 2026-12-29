@@ -8,7 +8,7 @@
 
     smoke-test.py COMMAND [ARGUMENT...]
 
-COMMAND is what the user starts, for example out/linux/browser/start-i2pd-browser. If there
+COMMAND is what the user starts, for example out/linux/browser/start-i2p-browser. If there
 is Podman, i2pd must run in its container, unless I2PD_NO_PODMAN is set.
 
 The browser is started three times: with a router that is kept, with the same router again,
@@ -44,7 +44,7 @@ const problem = dialog?.getElementById("problem")?.textContent;
 if (problem) {
   return done({ problem });
 }
-const console = `http://127.0.0.1:${Services.env.get("I2PDBROWSER_CONSOLE_PORT")}/`;
+const console = `http://127.0.0.1:${Services.env.get("I2PBROWSER_CONSOLE_PORT")}/`;
 fetch(console, { cache: "no-store" })
   .then(answer => answer.text())
   .then(page => page.match(/<b>Router Ident:<\/b>\s*([^<]+)/)[1])
@@ -60,7 +60,7 @@ setTimeout(() => done(tab.linkedBrowser.contentTitle == "on"), 3000);
 
 CHECK = r"""
 const done = arguments[0];
-const console = `http://127.0.0.1:${Services.env.get("I2PDBROWSER_CONSOLE_PORT")}/`;
+const console = `http://127.0.0.1:${Services.env.get("I2PBROWSER_CONSOLE_PORT")}/`;
 const { AddonManager } = ChromeUtils.importESModule(
   "resource://gre/modules/AddonManager.sys.mjs"
 );
@@ -86,7 +86,7 @@ Services.obs.addObserver(subject => {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
 
-  const startPage = await (await fetch("resource://i2pdbrowser/home.html")).text();
+  const startPage = await (await fetch("resource://i2pbrowser/home.html")).text();
 
   return {
     version: startPage.match(/>(\d+\.\d+\.\d+)</)?.[1],
@@ -186,7 +186,7 @@ def wait_for(what, minutes, attempt):
 
 def leftovers():
     """Where sessions keep their data: on Windows next to the program, else in /tmp"""
-    folders = f"{tempfile.gettempdir()}/i2pdbrowser.*", f"{os.path.dirname(sys.argv[1])}/session"
+    folders = f"{tempfile.gettempdir()}/i2pbrowser.*", f"{os.path.dirname(sys.argv[1])}/session"
     return [found for folder in folders for found in glob.glob(folder)]
 
 
@@ -227,7 +227,7 @@ class Test:
     def run(self):
         self.start()
         browser = self.browser
-        folder = browser.run("arguments[0](Services.env.get('I2PDBROWSER_STORED_ROUTER'))")
+        folder = browser.run("arguments[0](Services.env.get('I2PBROWSER_STORED_ROUTER'))")
         if os.path.exists(os.path.join(folder, "router.keys")):
             sys.exit(f"This test deletes the stored router in {folder}. Move it away first.")
         early = browser.dialog() and browser.run(ROUTER)
@@ -272,7 +272,7 @@ class Test:
             "i2pd": version("I2PD_VERSION"),
             "container": bool(shutil.which("podman")) and not os.environ.get("I2PD_NO_PODMAN"),
             "hidden": True,
-            "pages": ["resource://i2pdbrowser/home.html", result["console"]],
+            "pages": ["resource://i2pbrowser/home.html", result["console"]],
             "clearnet": "I2Pd HTTP proxy",
             "direct": result["console"].removeprefix("http://").rstrip("/"),
             "userAgent": f"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:{major}.0) Gecko/20100101 Firefox/{major}.0",

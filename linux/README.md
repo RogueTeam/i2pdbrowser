@@ -1,4 +1,4 @@
-I2Pd Browser for Linux
+I2P Browser for Linux
 =====
 
 This folder only has what is different on Linux. What all systems share is in [common](../common).
@@ -6,7 +6,7 @@ This folder only has what is different on Linux. What all systems share is in [c
 How to use
 -----
 1. Run `./build` in the folder `build`. It downloads Firefox and the fonts, adds the settings and puts the finished browser into `out/linux`.
-2. Start `./start-i2pd-browser.desktop` there.
+2. Start `./start-i2p-browser.desktop` there.
 
 To update, run `./build` again. Your `Downloads` and your `Router` stay.
 

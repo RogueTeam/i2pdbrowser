@@ -74,7 +74,7 @@ mkdir -p dmg
 hdiutil attach -nobrowse -readonly -mountpoint "$PWD/dmg" "$file" || fail "Can't open $file"
 # All of the old browser goes first. If this build fails later, there must be nothing left
 # that starts Firefox without its settings.
-rm -rf FirefoxESR.app data i2pd i2pdbrowser-portable session.sh LICENSE
+rm -rf FirefoxESR.app data i2pd i2pbrowser-portable session.sh LICENSE
 cp -R dmg/Firefox.app FirefoxESR.app
 mkdir data
 

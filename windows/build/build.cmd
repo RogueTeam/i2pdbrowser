@@ -38,12 +38,12 @@ if defined arg_i2pdonly (
 )
 
 if "%locale%"=="ru" (
-	echo Сборка I2Pd Browser Portable
+	echo Сборка I2P Browser Portable
 	echo Язык браузера: %locale%, архитектура: %xOS%
 	echo.
 	echo Загрузка установщика Firefox ESR
 ) else (
-	echo Building I2Pd Browser Portable
+	echo Building I2P Browser Portable
 	echo Browser locale: %locale%, architecture: %xOS%
 	echo.
 	echo Downloading Firefox ESR installer
@@ -65,7 +65,7 @@ if "%locale%"=="ru" (
 
 REM All of the old browser goes first. If this build fails later, there must be nothing left
 REM that starts Firefox without its settings.
-for %%f in (StartI2PdBrowser.bat start.ps1 LICENSE) do if exist %%f del /Q %%f
+for %%f in (StartI2PBrowser.bat start.ps1 LICENSE) do if exist %%f del /Q %%f
 for %%d in (Firefox i2pd) do if exist %%d rmdir /S /Q %%d
 %zip% x -y -oFirefox\App firefox.exe > nul
 %fail%
@@ -141,6 +141,9 @@ if "%locale%"=="ru" (
 mkdir Firefox\App\DefaultData\profile\ > nul
 xcopy /E /Y ..\..\common\profile\* Firefox\App\DefaultData\profile\ > nul
 xcopy /E /Y ..\..\common\preferences\* Firefox\App\Firefox\ > nul
+set icons=Firefox\App\Firefox\browser\chrome\icons\default
+if not exist %icons% mkdir %icons%
+copy /Y ..\..\windows\build\logo.ico %icons%\default128.ico > nul
 echo OK!
 
 xcopy /E /I /Y ..\..\common\i2pd i2pd > nul
@@ -156,13 +159,13 @@ if defined I2PD_NO_PODMAN (
 	echo @"%%~dp0..\..\..\windows\build\build.cmd" --i2pd-only --skipwait> i2pd\get-i2pd.cmd
 )
 
-for %%f in (LICENSE windows\start.ps1 windows\StartI2PdBrowser.bat) do copy /Y ..\..\%%f . > nul
+for %%f in (LICENSE windows\start.ps1 windows\StartI2PBrowser.bat) do copy /Y ..\..\%%f . > nul
 
 echo.
 if "%locale%"=="ru" (
-	echo I2Pd Browser Portable готов к запуску!
+	echo I2P Browser Portable готов к запуску!
 ) else (
-	echo I2Pd Browser Portable is ready to start!
+	echo I2P Browser Portable is ready to start!
 )
 if not defined arg_skipwait pause
 exit /b

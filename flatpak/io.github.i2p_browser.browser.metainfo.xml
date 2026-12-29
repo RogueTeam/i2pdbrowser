@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>website.i2pd.i2pdbrowser</id>
-  <name>I2Pd Browser</name>
+  <id>io.github.i2p_browser.browser</id>
+  <name>I2P Browser</name>
   <summary>Browse I2P and leave nothing behind</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>BSD-3-Clause AND MPL-2.0 AND GPL-3.0-or-later AND OFL-1.1</project_license>
-  <developer id="website.i2pd.i2pdbrowser">
-    <name>I2Pd Browser contributors</name>
+  <developer id="io.github.i2p_browser">
+    <name>I2P Browser contributors</name>
   </developer>
   <description>
     <p>
@@ -20,8 +20,10 @@
       <li>Closing the browser deletes all data, only the router can be kept</li>
     </ul>
   </description>
-  <launchable type="desktop-id">website.i2pd.i2pdbrowser.desktop</launchable>
-  <url type="homepage">https://i2pd.website/</url>
+  <launchable type="desktop-id">io.github.i2p_browser.browser.desktop</launchable>
+  <url type="homepage">https://github.com/i2p-browser/browser</url>
+  <url type="bugtracker">https://github.com/i2p-browser/browser/issues</url>
+  <url type="donation">https://github.com/i2p-browser/browser#donate</url>
   <categories>
     <category>Network</category>
     <category>WebBrowser</category>

@@ -1,34 +1,34 @@
 # Changelog
 
-## [1.4.1](https://github.com/RogueTeam/i2pdbrowser/compare/v1.4.0...v1.4.1) (2026-12-26)
+## [1.4.1](https://github.com/i2p-browser/browser/compare/v1.4.0...v1.4.1) (2026-12-26)
 
 ### Bug Fixes
 
-* trigger ci ([8e49e62](https://github.com/RogueTeam/i2pdbrowser/commit/8e49e62da5bf4cd917fc75e72624fe1800a0d33e))
-* trigger ci ([0863a1c](https://github.com/RogueTeam/i2pdbrowser/commit/0863a1cac656ac1abbd6fe9f33f3ecfd5921eb2d))
+* trigger ci ([8e49e62](https://github.com/i2p-browser/browser/commit/8e49e62da5bf4cd917fc75e72624fe1800a0d33e))
+* trigger ci ([0863a1c](https://github.com/i2p-browser/browser/commit/0863a1cac656ac1abbd6fe9f33f3ecfd5921eb2d))
 
-## [1.4.0](https://github.com/RogueTeam/i2pdbrowser/compare/v1.3.0...v1.4.0) (2026-12-26)
+## [1.4.0](https://github.com/i2p-browser/browser/compare/v1.3.0...v1.4.0) (2026-12-26)
 
 ### Features
 
-* add security levels for JavaScript and let users keep their router ([cfcd3aa](https://github.com/RogueTeam/i2pdbrowser/commit/cfcd3aa010bdae0d8a341867e918a1fa9530faf0))
+* add security levels for JavaScript and let users keep their router ([cfcd3aa](https://github.com/i2p-browser/browser/commit/cfcd3aa010bdae0d8a341867e918a1fa9530faf0))
 
 ### Bug Fixes
 
-* remove old files and outdated certificates ([a8c59fc](https://github.com/RogueTeam/i2pdbrowser/commit/a8c59fc959f0ebba17b217ea5bb4177efa00f19d))
+* remove old files and outdated certificates ([a8c59fc](https://github.com/i2p-browser/browser/commit/a8c59fc959f0ebba17b217ea5bb4177efa00f19d))
 
-## [1.3.0](https://github.com/RogueTeam/i2pdbrowser/compare/v1.2.0...v1.3.0) (2026-12-25)
-
-### Features
-
-* show the version and the donation addresses ([c17eb0e](https://github.com/RogueTeam/i2pdbrowser/commit/c17eb0ec3fade20335ed658b955fc7ed7661b372))
-
-## [1.2.0](https://github.com/RogueTeam/i2pdbrowser/compare/v1.1.0...v1.2.0) (2026-12-25)
+## [1.3.0](https://github.com/i2p-browser/browser/compare/v1.2.0...v1.3.0) (2026-12-25)
 
 ### Features
 
-* raise the version from the commit messages ([ad125be](https://github.com/RogueTeam/i2pdbrowser/commit/ad125be0a7aa2eba23febc102780b3f6a0840422))
+* show the version and the donation addresses ([c17eb0e](https://github.com/i2p-browser/browser/commit/c17eb0ec3fade20335ed658b955fc7ed7661b372))
+
+## [1.2.0](https://github.com/i2p-browser/browser/compare/v1.1.0...v1.2.0) (2026-12-25)
+
+### Features
+
+* raise the version from the commit messages ([ad125be](https://github.com/i2p-browser/browser/commit/ad125be0a7aa2eba23febc102780b3f6a0840422))
 
 ### Bug Fixes
 
-* updated version to use the latest one pointed by the repository ([6988f9e](https://github.com/RogueTeam/i2pdbrowser/commit/6988f9e4245ad3bc5fea9e714c50296c76c920e2))
+* updated version to use the latest one pointed by the repository ([6988f9e](https://github.com/i2p-browser/browser/commit/6988f9e4245ad3bc5fea9e714c50296c76c920e2))

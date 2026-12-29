@@ -31,7 +31,7 @@ CONTAINER = "https://hub.docker.com/v2/repositories/purplei2p/i2pd/tags/release-
 
 def get(url):
     """The content of an address, or nothing if it does not exist"""
-    request = urllib.request.Request(url, headers={"User-Agent": "i2pdbrowser"})
+    request = urllib.request.Request(url, headers={"User-Agent": "i2pbrowser"})
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             return response.read()

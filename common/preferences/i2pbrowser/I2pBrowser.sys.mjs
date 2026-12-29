@@ -5,7 +5,7 @@
  *
  * What the browser adds to Firefox: the home page, the question which router to use, the
  * buttons for the security level, a new identity and the i2pd console, and a filter for
- * outgoing requests. Loaded by i2pdbrowser.cfg.
+ * outgoing requests. Loaded by i2pbrowser.cfg.
  */
 
 import { AboutNewTab } from "resource:///modules/AboutNewTab.sys.mjs";
@@ -15,8 +15,8 @@ import { FileUtils } from "resource://gre/modules/FileUtils.sys.mjs";
 import { QuickSuggest } from "moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs";
 import { setTimeout } from "resource://gre/modules/Timer.sys.mjs";
 
-const HOME = "resource://i2pdbrowser/home.html";
-const CONSOLE = `http://127.0.0.1:${Services.env.get("I2PDBROWSER_CONSOLE_PORT")}/`;
+const HOME = "resource://i2pbrowser/home.html";
+const CONSOLE = `http://127.0.0.1:${Services.env.get("I2PBROWSER_CONSOLE_PORT")}/`;
 
 // The start script and this module leave files for each other in the folder of the session,
 // which is one above the profile. It is deleted when the browser is closed.
@@ -49,7 +49,7 @@ function isAllowed(channel) {
     return (
       origin.isSystemPrincipal ||
       origin.spec.startsWith(CONSOLE) ||
-      origin.spec.startsWith("resource://i2pdbrowser/")
+      origin.spec.startsWith("resource://i2pbrowser/")
     );
   }
 
@@ -89,13 +89,13 @@ AboutNewTab.newTabURL = HOME;
 const prefs = Services.prefs.getDefaultBranch("");
 
 // Saved files must survive the end of the session, the profile does not
-const downloads = Services.env.get("I2PDBROWSER_DOWNLOADS");
+const downloads = Services.env.get("I2PBROWSER_DOWNLOADS");
 if (downloads) {
   prefs.setIntPref("browser.download.folderList", 2);
   prefs.setStringPref("browser.download.dir", downloads);
 }
 
-// While it starts, Firefox turns on what i2pdbrowser.cfg has turned off here
+// While it starts, Firefox turns on what i2pbrowser.cfg has turned off here
 QuickSuggest.initPromise.then(() => {
   for (const name of [
     "browser.urlbar.addons.featureGate",
@@ -123,7 +123,7 @@ if (Services.appinfo.OS == "WINNT") {
 // Covers the window until the user has answered. The page finds the data in its arguments
 // and puts the answer there.
 function openDialog(win, page, data) {
-  return win.gDialogBox.open(`chrome://i2pdbrowser/content/${page}.html`, data);
+  return win.gDialogBox.open(`chrome://i2pbrowser/content/${page}.html`, data);
 }
 
 /*** Router ***/
@@ -142,7 +142,7 @@ async function connect(win) {
 }
 
 async function askForRouter(win) {
-  const folder = Services.env.get("I2PDBROWSER_STORED_ROUTER");
+  const folder = Services.env.get("I2PBROWSER_STORED_ROUTER");
   const isStored = folder && (await IOUtils.exists(PathUtils.join(folder, "router.keys")));
   const problem = await IOUtils.readUTF8(sessionFile("problem")).catch(() => "");
   const { answer } = await openDialog(win, "connect", { folder, isStored, problem });
@@ -171,9 +171,9 @@ Services.obs.addObserver(retryTabs, "browser-delayed-startup-finished");
 
 /*** Security level ***/
 
-// The start script passes on what the user has chosen, see section 2 of i2pdbrowser.cfg
+// The start script passes on what the user has chosen, see section 2 of i2pbrowser.cfg
 const LEVEL =
-  ["safer", "standard"].find(level => level == Services.env.get("I2PDBROWSER_SECURITY_LEVEL")) ??
+  ["safer", "standard"].find(level => level == Services.env.get("I2PBROWSER_SECURITY_LEVEL")) ??
   "safest";
 
 // Some settings only work from the start of Firefox, so it has to start again. i2pd keeps
@@ -254,10 +254,10 @@ async function setUpNoScript() {
     isTorBrowser: true,
     tabId: -1,
   };
-  const conduit = new BroadcastConduit({}, { id: "I2pdBrowser", cast: ["RuntimeMessage"] });
+  const conduit = new BroadcastConduit({}, { id: "I2pBrowser", cast: ["RuntimeMessage"] });
   const message = {
     extensionId: NOSCRIPT,
-    holder: new StructuredCloneHolder("I2pdBrowser", null, settings),
+    holder: new StructuredCloneHolder("I2pBrowser", null, settings),
     query: true,
     sender: { id: NOSCRIPT, envType: "addon_child" },
   };
@@ -313,6 +313,14 @@ function onFirstWindow(win) {
 
 Services.obs.addObserver(onFirstWindow, "browser-window-before-show");
 
+/*** Window icon ***/
+
+// Firefox takes its own icon, on Linux the one of an installed Firefox and on Windows the
+// one of firefox.exe. With this name it finds ours, in browser/chrome/icons/default.
+Services.obs.addObserver(win => {
+  win.document.documentElement.setAttribute("icon", "default128");
+}, "browser-window-before-show");
+
 /*** Toolbar buttons ***/
 
 // The start script looks for this file when the browser has closed. If it is
@@ -339,7 +347,7 @@ function addButton(id, label, tooltiptext, onCommand, icon = id) {
     defaultArea: CustomizableUI.AREA_NAVBAR,
     onCommand: event => onCommand(event.view),
     onCreated: node => {
-      node.style.listStyleImage = `url("resource://i2pdbrowser/${icon}.svg")`;
+      node.style.listStyleImage = `url("resource://i2pbrowser/${icon}.svg")`;
     },
   });
 }

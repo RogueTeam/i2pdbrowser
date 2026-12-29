@@ -1,11 +1,11 @@
-I2Pd Browser for Windows
+I2P Browser for Windows
 =====
 
 This folder only has what is different on Windows. What all systems share is in [common](../common).
 
 How to use
 -----
-Start `StartI2PdBrowser.bat`. The first time it downloads Firefox and the fonts, adds the settings and puts the finished browser into `out\windows`.
+Start `StartI2PBrowser.bat`. The first time it downloads Firefox and the fonts, adds the settings and puts the finished browser into `out\windows`.
 
 To update, run `build.cmd` in the folder `build`. Your `Downloads` and your `Router` stay.
 

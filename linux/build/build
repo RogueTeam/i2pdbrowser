@@ -110,7 +110,7 @@ tar xf "$file" || fail "Can't extract $file"
 rm "$file"
 # All of the old browser goes first. If this build fails later, there must be nothing left
 # that starts Firefox without its settings.
-rm -rf browser i2pd start-i2pd-browser.desktop LICENSE
+rm -rf browser i2pd start-i2p-browser.desktop LICENSE
 mv $application browser
 mkdir browser/data
 
@@ -155,14 +155,15 @@ rm fonts.tar.xz
 echo "Adding standard configs..."
 cp -r ../../common/preferences/* browser/
 cp -r ../../common/profile/* browser/data/
-mkdir -p browser/browser/chrome
-cp -r ../../linux/build/icons browser/browser/chrome/
+icons=browser/browser/chrome/icons/default
+mkdir -p $icons
+cp ../../common/preferences/i2pbrowser/logo.png $icons/default128.png
 cp -r ../../common/i2pd ../../LICENSE .
 cp ../../I2PD_VERSION ../../common/unix/i2pd i2pd/
 
 echo "Copying Desktop launch scripts..."
 cp ../../common/unix/session.sh ../../linux/build/scripts/* browser/
-cp ../../linux/build/scripts/start-i2pd-browser.desktop .
+cp ../../linux/build/scripts/start-i2p-browser.desktop .
 
 if cp "../i2pd-$i2pdversion"/* i2pd/ 2>/dev/null; then
 	echo "Using the static i2pd from scripts/build-i2pd"
