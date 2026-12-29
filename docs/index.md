@@ -18,16 +18,16 @@ I2P hides where you are. But a site can also recognize you by your browser: by y
   <tr>
     <th scope="row"><img src="systems/windows.svg" width="64" height="64" alt=""> Windows</th>
     <td>
-      <a class="most" href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-amd64.zip">Most computers</a>
-      <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-arm64.zip">ARM computers</a>
+      <a class="most" href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-amd64.zip">AMD64 (Most Computers)</a>
+      <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-arm64.zip">ARM64 (ARM Computers)</a>
       <p>For Windows 10 or newer. Unpack the zip file and start <code>StartI2PBrowser.bat</code> in the new folder.</p>
     </td>
   </tr>
   <tr>
     <th scope="row"><img src="systems/macos.svg" width="64" height="64" alt=""> macOS</th>
     <td>
-      <a class="most" href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-arm64.dmg">Apple chip</a>
-      <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-amd64.dmg">Intel chip</a>
+      <a class="most" href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-arm64.dmg">ARM64 (Apple Chip M series)</a>
+      <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-amd64.dmg">AMD64 (Intel Chip)</a>
       <p>For macOS 12 or newer. Open the file and drag <em>I2P Browser</em> to your applications.</p>
     </td>
   </tr>
@@ -42,7 +42,7 @@ I2P hides where you are. But a site can also recognize you by your browser: by y
   </tr>
 </table>
 
-**Which one is mine?** Nearly all computers with Windows or Linux are AMD64, also if the chip is from Intel. ARM64 is for computers with a Snapdragon chip and for small boards like the Raspberry Pi. On a Mac, open *About This Mac* in the menu. If it says *Apple M1* or higher, you have an Apple chip.
+**Which one is mine?** Nearly all computers with Windows or Linux are AMD64, also if the chip is from Intel. ARM64 is for computers with a Snapdragon chip and for small boards like the Raspberry Pi. On a Mac, open *About This Mac* in the menu. If it says *Apple M1* or higher, take ARM64, otherwise AMD64.
 
 **A warning at the first start is normal.** Windows and macOS warn about programs without a paid certificate, and this one has none. On Windows choose *More info*, then *Run anyway*. On a Mac try to open it once, then go to *System Settings*, *Privacy & Security* and choose *Open Anyway*. To check that your file is the right one, compare it with the [checksums](https://github.com/i2p-browser/browser/releases/latest/download/SHA512SUMS).
 

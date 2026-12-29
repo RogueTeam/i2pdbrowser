@@ -5,7 +5,10 @@
 # user wants to keep it. If the browser is a single file, its start script says in
 # $I2PBROWSER_FOLDER where that is.
 
+# On a Mac this ends with a slash. Firefox there takes a path as it is, and refuses every file
+# below one with two slashes in a row.
 tmp="${TMPDIR:-/tmp}"
+tmp="${tmp%/}"
 
 # These would lead Firefox to the home directory of the user
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME

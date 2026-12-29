@@ -153,11 +153,19 @@ jobs:
         mv out/windows i2p-browser
         7z a -tzip -mx=9 i2p-browser-windows-${{ matrix.arch }}.zip i2p-browser
 
+    # Before the test, so that there is a package to look at if it fails
+    - name: Upload
+      uses: actions/upload-artifact@v7
+      with:
+        name: untested-windows-${{ matrix.arch }}
+        path: i2p-browser-*.zip
+        if-no-files-found: error
+
     - name: Test
       shell: cmd
       run: python scripts\smoke-test.py i2p-browser\StartI2PBrowser.bat
 
-    - name: Upload
+    - name: Upload for the release
       uses: actions/upload-artifact@v7
       with:
         name: windows-${{ matrix.arch }}
@@ -196,10 +204,18 @@ jobs:
           sleep 10
         done
 
+    # Before the test, so that there is a package to look at if it fails
+    - name: Upload
+      uses: actions/upload-artifact@v7
+      with:
+        name: untested-macos-${{ matrix.arch }}
+        path: i2p-browser-*.dmg
+        if-no-files-found: error
+
     - name: Test
       run: scripts/smoke-test.py "out/macos/I2P Browser.app/Contents/MacOS/i2p-browser"
 
-    - name: Upload
+    - name: Upload for the release
       uses: actions/upload-artifact@v7
       with:
         name: macos-${{ matrix.arch }}
@@ -223,6 +239,7 @@ jobs:
     - name: Download the packages
       uses: actions/download-artifact@v8
       with:
+        pattern: '!untested-*'
         path: packages
         merge-multiple: true
 

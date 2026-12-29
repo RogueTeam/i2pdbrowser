@@ -77,6 +77,8 @@ Services.obs.addObserver(subject => {
   // On Linux the list also has these names, which stand for one of the fonts
   const generic = ["serif", "sans-serif", "monospace", "math"];
   const ownFonts = Services.prefs.getStringPref("font.system.whitelist").split(", ");
+  // Firefox does not care about upper and lower case in it
+  const allowed = new Set(ownFonts.concat(generic).map(font => font.toLowerCase()));
   const fonts = Cc["@mozilla.org/gfx/fontenumerator;1"]
     .getService(Ci.nsIFontEnumerator)
     .EnumerateAllFonts();
@@ -111,7 +113,7 @@ Services.obs.addObserver(subject => {
     direct: Services.prefs.getStringPref("network.proxy.no_proxies_on"),
     userAgent,
     platform: tab.linkedBrowser.browsingContext.customPlatform,
-    otherFonts: fonts.filter(font => !ownFonts.concat(generic).includes(font)),
+    otherFonts: fonts.filter(font => !allowed.has(font.toLowerCase())),
     missingFonts: (isMac ? macFonts : ownFonts).filter(font => !fonts.includes(font)),
     otherAuthorities: authorities.map(certificate => certificate.commonName),
     javascript: Services.prefs.getBoolPref("javascript.enabled"),
