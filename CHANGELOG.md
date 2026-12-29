@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.1](https://github.com/i2p-browser/browser/compare/v1.6.0...v1.6.1) (2026-12-29)
+
+### Bug Fixes
+
+* start on macOS, and the i2pd build for Windows on ARM64 ([#3](https://github.com/i2p-browser/browser/issues/3)) ([41109d9](https://github.com/i2p-browser/browser/commit/41109d9fad4e7d8f5700ff92a90301864b8d0358))
+
 ## [1.6.0](https://github.com/i2p-browser/browser/compare/v1.5.0...v1.6.0) (2026-12-29)
 
 ### Features
