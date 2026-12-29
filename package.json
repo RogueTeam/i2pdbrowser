@@ -1,6 +1,6 @@
 {
   "name": "i2pbrowser",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Only holds the version of I2P Browser and the tool that raises it",
   "private": true,
   "license": "BSD-3-Clause",

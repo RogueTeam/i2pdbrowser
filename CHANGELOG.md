@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.0](https://github.com/i2p-browser/browser/compare/v1.5.0...v1.6.0) (2026-12-29)
+
+### Features
+
+* packages for macOS and ARM64, an AppImage, no foreign programs or certificates ([81b8ea1](https://github.com/i2p-browser/browser/commit/81b8ea19de9aff151eb1c60f0755f1ea68cfb5e9))
+
 ## [1.5.0](https://github.com/i2p-browser/browser/compare/v1.4.1...v1.5.0) (2026-12-29)
 
 ### Features
