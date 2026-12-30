@@ -1,6 +1,6 @@
 fonts                                   d84c0439872b2e7bc021be9a6e8d5e486337eb84c4adddbc39309393687764ac  https://github.com/mullvad/mullvad-browser/releases/download/16.0.4/mullvad-browser-linux-x86_64-16.0.4.tar.xz
 {73a6fe31-595d-460b-a920-fcc0f8843232}  3ec7ccb031f06dff971b34814dfe3a658faecc0ad3a8964cdb6dd10195f65b35  https://addons.mozilla.org/firefox/downloads/file/5367052/noscript-13.6.40.xpi
-en-US@dictionaries.addons.mozilla.org   c61997094f4a1ec6f5be116224f13476a71142b650da9f04551b6903d98ab78b  https://addons.mozilla.org/firefox/downloads/file/4175230/us_english_dictionary-115.0.xpi
-ruspell-wiktionary@addons.mozilla.org   4bc0accbdbd8338ba3af95386966c08e014aa3daca0d955753cb46df02cf2a33  https://addons.mozilla.org/firefox/downloads/file/4215701/2696307-1.77.xpi
+en-US@dictionaries.addons.mozilla.org   d701992d222a96ae30cac0d6ed43a2fa471ca1d33e661b6d27955ac0243053f7  https://addons.mozilla.org/firefox/downloads/file/4270216/united_states_english_spellche-8.1.2resigned1.xpi
+ruspell-wiktionary@addons.mozilla.org   15b0f67f327f652e0d45c497e061a8861b5b25b42e54e3b966d9fe56306c314f  https://addons.mozilla.org/firefox/downloads/file/5470545/2696307-1.130.xpi
 appimage-amd64                          2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
 appimage-arm64                          00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444  https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-aarch64
