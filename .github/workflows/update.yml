@@ -1,8 +1,7 @@
 name: Update
 
 # Looks for new versions of i2pd, Firefox and the add-ons once a day. A new version has to pass
-# the test, then it goes into the repository. A new i2pd or Firefox gets its own release, new
-# add-ons are part of the next one.
+# the test, then it goes into the repository and gets its own release.
 
 on:
   schedule:

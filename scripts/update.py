@@ -12,7 +12,7 @@
 
 i2pd and Firefox have a file with their version. The add-ons are in DOWNLOADS, with their
 address and checksum. Prints the message for the commit, or nothing if all is up to date. Only
-"fix" leads to a new release, so new add-ons wait for the next one.
+"fix" leads to a new release.
 """
 
 import io
@@ -103,7 +103,7 @@ def main():
     if part == "addons":
         new = update_addons()
         if new:
-            print(f"chore(addons): update to {', '.join(new)}")
+            print(f"fix(addons): update to {', '.join(new)}")
         return
 
     newest = {"i2pd": newest_i2pd, "firefox": newest_firefox}[part]()
