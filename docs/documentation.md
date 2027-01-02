@@ -1,60 +1,27 @@
 ---
-layout: default
-title: I2P Browser
-description: A browser for I2P that makes all its users look alike and forgets everything when you close it.
+layout: documentation
+title: Documentation of I2P Browser
+description: How I2P Browser works, what a site sees of you, and what the browser cannot do.
 ---
 
-# Browse I2P and look like everybody else
+# Documentation
 
-I2P Browser is Firefox and an [i2pd](https://i2pd.website) router in one. Start it and you are on I2P, without setting up anything. Close it, and everything it knew about you is deleted.
+How the browser works, what a site sees of you, and what it cannot do. You get it from the [download page](https://i2p-browser.github.io/browser/#download).
 
-I2P hides where you are. But a site can also recognize you by your browser: by your fonts, your screen, your language, your settings. That is why this browser borrows the privacy settings of [Tor Browser](https://www.torproject.org) and [LibreWolf](https://librewolf.net), and gives everybody the same answers.
+## Which file is mine?
 
-![The start page, with links to well-known I2P sites](screenshot.png)
+Nearly all computers with Windows or Linux are AMD64, also if the chip is from Intel. ARM64 is for computers with a Snapdragon chip and for small boards like the Raspberry Pi. On a Mac, open *About This Mac* in the menu. If it says *Apple M1* or higher, take ARM64, otherwise AMD64.
 
-## Download
+On Linux, the AppImage is a single file for every distribution. Allow it to be executed, then start it. Install the Flatpak with `flatpak install` and the name of the file. The tar has a folder, start `start-i2p-browser.desktop` in it.
 
-<table class="downloads">
-  <tr>
-    <th scope="row"><img src="systems/windows.svg" width="64" height="64" alt=""> Windows</th>
-    <td>
-      <a class="most" href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-amd64.zip">AMD64 (Most Computers)</a>
-      <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-windows-arm64.zip">ARM64 (ARM Computers)</a>
-      <p>For Windows 10 or newer. Unpack the zip file and start <code>StartI2PBrowser.bat</code> in the new folder.</p>
-    </td>
-  </tr>
-  <tr>
-    <th scope="row"><img src="systems/macos.svg" width="64" height="64" alt=""> macOS</th>
-    <td>
-      <a class="most" href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-arm64.dmg">ARM64 (Apple Chip M series)</a>
-      <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-macos-amd64.dmg">AMD64 (Intel Chip)</a>
-      <p>For macOS 12 or newer. Open the file and drag <em>I2P Browser</em> to your applications.</p>
-    </td>
-  </tr>
-  <tr>
-    <th scope="row"><img src="systems/linux.svg" width="64" height="64" alt=""> Linux</th>
-    <td>
-      <b>AppImage</b> <a class="most" href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.AppImage">AMD64</a> <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.AppImage">ARM64</a><br>
-      <b>Flatpak</b> <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.flatpak">AMD64</a> <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.flatpak">ARM64</a><br>
-      <b>tar</b> <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-amd64.tar.xz">AMD64</a> <a href="https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-linux-arm64.tar.xz">ARM64</a>
-      <p>The AppImage is a single file for every distribution. Allow it to be executed, then start it. Install the Flatpak with <code>flatpak install</code> and the name of the file. The tar has a folder, start <code>start-i2p-browser.desktop</code> in it.</p>
-    </td>
-  </tr>
-</table>
+## The first start
 
-**Which one is mine?** Nearly all computers with Windows or Linux are AMD64, also if the chip is from Intel. ARM64 is for computers with a Snapdragon chip and for small boards like the Raspberry Pi. On a Mac, open *About This Mac* in the menu. If it says *Apple M1* or higher, take ARM64, otherwise AMD64.
+A warning is normal. Windows and macOS warn about programs without a paid certificate, and this one has none.
 
-**A warning at the first start is normal.** Windows and macOS warn about programs without a paid certificate, and this one has none. On Windows choose *More info*, then *Run anyway*. On a Mac try to open it once, then go to *System Settings*, *Privacy & Security* and choose *Open Anyway*. To check that your file is the right one, compare it with the [checksums](https://github.com/i2p-browser/browser/releases/latest/download/SHA512SUMS).
+* **Windows:** choose *More info*, then *Run anyway*.
+* **macOS:** try to open it once, then go to *System Settings*, *Privacy & Security* and choose *Open Anyway*.
 
-## Goals
-
-* **Easy to start.** Nobody should have to learn about tunnels and proxies to open an I2P site.
-* **Nobody stands out.** All users look the same, so a site cannot tell them apart or notice who comes back.
-* **Nothing stays.** Every session starts empty and is deleted at the end. Only the router can stay, if you want that.
-* **Nothing gets past I2P.** No request takes another way, not even by mistake.
-* **Always current.** The browser uses the original Firefox and i2pd and picks up new versions of both every day.
-
-It is made for I2P and nothing else. For the normal web, use Tor Browser or LibreWolf.
+To check that your file is the right one, compare it with the [checksums](https://github.com/i2p-browser/browser/releases/latest/download/SHA512SUMS).
 
 ## How it works
 
@@ -145,17 +112,3 @@ The browser does not update itself. Download the new version, and take the folde
 This downloads Firefox, the fonts, NoScript and, if you need it, i2pd. The file `DOWNLOADS` has the address and the checksum of each part, so a version always consists of exactly the same things. There are no finished programs in the source code. The folders of the systems have more details, and `appimage` and `flatpak` show how to make these packages.
 
 If you want to check what the browser does, start in the folder `common`, which has everything that the systems share. `session.sh` runs a session from the first folder to the last deleted file. On Windows, `start.ps1` does that. `i2pbrowser.cfg` has all the settings, with the reasons. `I2pBrowser.sys.mjs` is all that was added to Firefox: the start page, two questions, three buttons and a filter for requests.
-
-## Donate
-
-The browser is free. If you like it, you can support the work on it:
-
-* <img class="coin" src="coins/monero.svg" width="22" height="22" alt=""> **Monero:** `48RPQ6NBL7p25dA5nTVBpoEV9wja1juQiG5NEPofJN8ucFSvqTqc44fEt3Xh15aKHSKhYn49XmSmtW4ZS17AaR1HBtDFZEw`
-* <img class="coin" src="coins/bitcoin.svg" width="22" height="22" alt=""> **Bitcoin:** `bc1q4y5h5pmandahz78r4s44kdka0qk4wwzaxv8ww9`
-* <img class="coin" src="coins/ethereum.svg" width="22" height="22" alt=""> **Ethereum:** `0xA96650d94A689e1169aaC002Aa809D4F30b1B9CF`
-
-Payments with Monero are private. Payments with Bitcoin and Ethereum are public, so a donation can be traced back to you.
-
-## Thanks
-
-I2P Browser is a fork of [i2pdbrowser](https://github.com/PurpleI2P/i2pdbrowser) by the PurpleI2P project. It stands on the work of Mozilla, the Tor Project, Mullvad, LibreWolf and NoScript, but has no connection with them. The scripts have a BSD license, Firefox has the MPL, NoScript the GPL and the fonts the Open Font License.

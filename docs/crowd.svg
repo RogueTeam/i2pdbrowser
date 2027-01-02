@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 900">
+  <defs>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8ea"/><stop offset="1" stop-color="#fbe4c2"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc970"/><stop offset="1" stop-color="#ea8c2d"/></linearGradient>
+  </defs>
+  <defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#14767b"/><stop offset=".7" stop-color="#06343a"/></linearGradient><g id="person">
+    <path fill="url(#body)" d="M256 20C120 20 52 110 54 230C56 330 70 400 30 440C-60 480 -110 560 -120 700L-120 1100H632V700C622 560 572 480 482 440C442 400 456 330 458 230C460 110 392 20 256 20Z"/>
+  <g id="mask">
+    <path fill="url(#light)" d="M256 78 C172 78 108 94 92 128 C78 160 86 238 104 292 C126 358 186 420 256 446 L262 426 L262 110Z"/>
+    <path fill="url(#gold)" d="M256 78 C340 78 404 94 420 128 C434 160 426 238 408 292 C386 358 326 420 256 446 C250 438 243 426 240 412 C237 399 245 392 245 380 C245 369 232 369 231 360 C230 353 238 350 238 344 C238 339 228 337 227 330 C226 323 236 320 238 313 C240 306 235 302 226 301 C212 299 204 294 210 283 C224 260 247 238 249 214 C250 202 240 196 239 184 C237 150 246 112 256 78Z"/>
+    <path fill="#05282d" d="M122 212 C160 188 212 199 233 239 C200 262 144 258 122 212ZM390 212 C352 188 300 199 279 239 C312 262 368 258 390 212Z"/>
+  </g>
+  </g></defs>
+  <use href="#person" transform="translate(-160.3 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(-72.2 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(15.8 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(103.8 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(191.9 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(279.9 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(368.0 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(456.0 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(544.0 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(632.1 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(720.1 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(808.2 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(896.2 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(984.2 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1072.3 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1160.3 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1248.4 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1336.4 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1424.4 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1512.5 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1600.5 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1688.6 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1776.6 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1864.6 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(1952.7 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(2040.7 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(2128.8 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(2216.8 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(2304.8 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(2392.9 120.0) scale(0.1550)"/>
+  <use href="#person" transform="translate(2480.9 120.0) scale(0.1550)"/>
+  <rect width="2400" height="900" fill="#05282d" opacity=".26"/>
+  <use href="#person" transform="translate(-230.9 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(-111.2 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(8.6 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(128.3 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(248.0 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(367.8 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(487.5 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(607.2 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(727.0 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(846.7 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(966.4 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(1086.2 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(1205.9 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(1325.6 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(1445.4 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(1565.1 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(1684.8 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(1804.6 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(1924.3 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(2044.0 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(2163.8 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(2283.5 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(2403.2 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(2523.0 173.3) scale(0.2108)"/>
+  <use href="#person" transform="translate(2642.7 173.3) scale(0.2108)"/>
+  <rect width="2400" height="900" fill="#05282d" opacity=".26"/>
+  <use href="#person" transform="translate(-338.9 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(-176.1 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(-13.3 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(149.6 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(312.4 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(475.3 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(638.1 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(800.9 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(963.8 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(1126.6 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(1289.4 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(1452.3 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(1615.1 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(1778.0 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(1940.8 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(2103.6 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(2266.5 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(2429.3 245.8) scale(0.2867)"/>
+  <use href="#person" transform="translate(2592.2 245.8) scale(0.2867)"/>
+  <rect width="2400" height="900" fill="#05282d" opacity=".26"/>
+  <use href="#person" transform="translate(-339.3 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(-117.8 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(103.6 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(325.1 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(546.5 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(768.0 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(989.5 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(1210.9 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(1432.4 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(1653.8 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(1875.3 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(2096.8 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(2318.2 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(2539.7 344.5) scale(0.3899)"/>
+  <use href="#person" transform="translate(2761.1 344.5) scale(0.3899)"/>
+  <rect width="2400" height="900" fill="#05282d" opacity=".26"/>
+  <use href="#person" transform="translate(-441.7 478.6) scale(0.5303)"/>
+  <use href="#person" transform="translate(-140.5 478.6) scale(0.5303)"/>
+  <use href="#person" transform="translate(160.7 478.6) scale(0.5303)"/>
+  <use href="#person" transform="translate(461.9 478.6) scale(0.5303)"/>
+  <use href="#person" transform="translate(763.1 478.6) scale(0.5303)"/>
+  <use href="#person" transform="translate(1064.3 478.6) scale(0.5303)"/>
+  <use href="#person" transform="translate(1365.4 478.6) scale(0.5303)"/>
+  <use href="#person" transform="translate(1666.6 478.6) scale(0.5303)"/>
+  <use href="#person" transform="translate(1967.8 478.6) scale(0.5303)"/>
+  <use href="#person" transform="translate(2269.0 478.6) scale(0.5303)"/>
+  <use href="#person" transform="translate(2570.2 478.6) scale(0.5303)"/>
+  <rect width="2400" height="900" fill="#05282d" opacity=".26"/>
+  <use href="#person" transform="translate(-418.3 661.0) scale(0.7212)"/>
+  <use href="#person" transform="translate(-8.6 661.0) scale(0.7212)"/>
+  <use href="#person" transform="translate(401.0 661.0) scale(0.7212)"/>
+  <use href="#person" transform="translate(810.6 661.0) scale(0.7212)"/>
+  <use href="#person" transform="translate(1220.2 661.0) scale(0.7212)"/>
+  <use href="#person" transform="translate(1629.8 661.0) scale(0.7212)"/>
+  <use href="#person" transform="translate(2039.4 661.0) scale(0.7212)"/>
+  <use href="#person" transform="translate(2449.0 661.0) scale(0.7212)"/>
+  <use href="#person" transform="translate(2858.6 661.0) scale(0.7212)"/>
+</svg>

@@ -13,12 +13,12 @@
   header { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; }
   form { display: flex; gap: .5rem; margin: 1.25rem 0 2.25rem; }
   input { flex: 1; font: inherit; padding: .55rem .8rem; border: 1px solid GrayText; border-radius: 6px; }
-  button { font: inherit; padding: .55rem 1.2rem; border: 1px solid GrayText; border-radius: 6px; }
+  button { font: inherit; font-weight: 600; padding: .55rem 1.2rem; border: 1px solid #f6b24b; border-radius: 6px; background: #f6b24b; color: #05282d; }
   main { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 2rem 2.5rem; }
   dl { margin: 0; }
   dt { font-weight: 600; }
   dd { margin: 0 0 .75rem; color: GrayText; }
-  a { color: LinkText; text-decoration: none; }
+  a { color: light-dark(#0a6a6f, #7fd6d2); text-decoration: none; }
   a:hover, a:focus { text-decoration: underline; }
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2.5rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgb(128 128 128 / .4); }
   footer dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; align-items: center; }
@@ -51,7 +51,6 @@
     <h2>Find sites</h2>
     <dl>
       <dt><a href="http://notbob.i2p/">notbob.i2p</a></dt><dd>Site directory that shows what is online</dd>
-      <dt><a href="http://identiguy.i2p/">identiguy.i2p</a></dt><dd>List of known sites with the last time they answered</dd>
       <dt><a href="http://reg.i2p/">reg.i2p</a></dt><dd>Name registry of the i2pd community</dd>
       <dt><a href="http://stats.i2p/">stats.i2p</a></dt><dd>The oldest name registry, and network statistics</dd>
     </dl>
@@ -60,7 +59,6 @@
     <h2>Community</h2>
     <dl>
       <dt><a href="http://i2pforum.i2p/">i2pforum.i2p</a></dt><dd>Official I2P help and support forum</dd>
-      <dt><a href="http://ramble.i2p/">ramble.i2p</a></dt><dd>Boards and discussions, similar to Reddit</dd>
       <dt><a href="http://333.i2p/">333.i2p</a></dt><dd>i2pd development and support forum</dd>
       <dt><a href="http://planet.i2p/">planet.i2p</a></dt><dd>News from sites and blogs across I2P</dd>
     </dl>
@@ -70,8 +68,6 @@
     <dl>
       <dt><a href="http://hq.postman.i2p/">hq.postman.i2p</a></dt><dd>Anonymous e-mail</dd>
       <dt><a href="http://tracker2.postman.i2p/">tracker2.postman.i2p</a></dt><dd>The main torrent tracker of I2P</dd>
-      <dt><a href="http://cake.i2p/">cake.i2p</a></dt><dd>Share encrypted files and text</dd>
-      <dt><a href="http://radio.r4sas.i2p/">radio.r4sas.i2p</a></dt><dd>Internet radio</dd>
     </dl>
   </section>
   <section>

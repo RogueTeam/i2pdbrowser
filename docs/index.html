@@ -1,0 +1,257 @@
+---
+layout: default
+class: home
+title: I2P Browser
+description: Firefox and an I2P router in one download. Nothing to set up, all users look alike, and every session is deleted when you close it.
+---
+{% assign files = "https://github.com/i2p-browser/browser/releases/latest/download/i2p-browser-" %}
+<main>
+
+<section class="hero">
+  <div class="words">
+    <h1>Open it, and you are on I2P</h1>
+    <p>A private browser with its own I2P router inside. There is nothing to set up. All users look alike to a site, and every session is deleted when you close it.</p>
+    <p class="actions">
+      <a class="button" href="#download">Download</a>
+      <a class="button plain" href="https://github.com/i2p-browser/browser">{% include github.svg %} Source code</a>
+    </p>
+    <p class="systems">Free and open source, for Windows, macOS and Linux</p>
+  </div>
+  <div class="stage">
+    <img class="shot" src="screenshot.png" width="1400" height="665" alt="The start page of the browser, with a search field and links to well-known I2P sites">
+  </div>
+</section>
+
+<section class="wide meet">
+  <h2>What is I2P?</h2>
+  <div class="text">
+    <p>I2P is a private network inside of the internet. Its sites end in <b>.i2p</b>, and an ordinary browser can’t open them.</p>
+    <p>Everything is encrypted and passed on by the computers of other people. So you don’t learn where a site is, and the site doesn’t learn where you are.</p>
+    <p>The start page of the browser leads to a search engine, site directories, forums, anonymous e-mail, torrents, and news from blogs across I2P.</p>
+  </div>
+  <svg class="path" viewBox="0 0 1000 170" role="img" aria-label="Your browser reaches an I2P site through the computers of other people">
+    <g class="lines"><path d="M95 60L265 30L435 92L565 30L735 92L905 60"/></g>
+    <g class="ends"><rect x="55" y="32" width="80" height="56" rx="8"/><rect x="865" y="32" width="80" height="56" rx="8"/></g>
+    <g class="others"><circle cx="265" cy="30" r="15"/><circle cx="435" cy="92" r="15"/><circle cx="565" cy="30" r="15"/><circle cx="735" cy="92" r="15"/></g>
+    <g class="names"><text x="95" y="135">Your browser</text><text x="500" y="135">Computers of other people</text><text x="905" y="135">I2P site</text></g>
+  </svg>
+</section>
+
+<section class="same">
+  <div class="wide">
+    <div class="text">
+      <h2>All users look alike</h2>
+      <p>I2P hides where you are. But a site can also recognize you by your fonts, your screen, your language and your settings. So this browser takes the privacy settings of Tor Browser, adds some from LibreWolf, and gives every site the same answers for all users.</p>
+      <p>We opened one page on two Linux setups with different fonts, themes, languages and screens, and compared 145 things that a site can measure without JavaScript. Each dot is one of them. Gold means that both gave the same answer.</p>
+    </div>
+    <div class="dots">
+      <figure>
+        <div aria-hidden="true">{% for i in (1..145) %}<i{% if i <= 143 %} class="on"{% endif %}></i>{% endfor %}</div>
+        <figcaption><b>143 of 145</b> in I2P Browser</figcaption>
+      </figure>
+      <figure>
+        <div aria-hidden="true">{% for i in (1..145) %}<i{% if i <= 39 %} class="on"{% endif %}></i>{% endfor %}</div>
+        <figcaption><b>39 of 145</b> in Firefox with its normal settings</figcaption>
+      </figure>
+    </div>
+    <p class="more"><a href="documentation.html#what-a-site-sees">What a site sees of you, and how we measured it</a></p>
+  </div>
+</section>
+
+<section class="wide session">
+  <h2>Every session starts from nothing</h2>
+  <ol>
+    <li>
+      <h3>Open</h3>
+      <p>The browser starts its own router and an empty profile. The first page takes a minute or two, until the router knows its way.</p>
+    </li>
+    <li>
+      <h3>Browse</h3>
+      <p>Everything goes through I2P. The New Identity button, the flame in the toolbar, ends the session and starts another one with a fresh router.</p>
+    </li>
+    <li>
+      <h3>Close</h3>
+      <p>History, cookies, cache and logins are deleted. Only the files that you saved stay. Your own Firefox is never touched.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="shield">
+  <div class="wide">
+    <div class="text">
+      <h2>JavaScript is off until you allow it</h2>
+      <p>JavaScript makes it easier to attack a browser and to recognize who uses it, so every session starts without it. If a site needs it, choose another level with the shield in the toolbar.</p>
+    </div>
+    <form class="levels">
+      <fieldset>
+        <legend>Security level</legend>
+        <label><input type="radio" name="level" id="safest" checked> Safest</label>
+        <label><input type="radio" name="level" id="safer"> Safer</label>
+        <label><input type="radio" name="level" id="standard"> Standard</label>
+      </fieldset>
+      <dl>
+        <div><dt>JavaScript</dt><dd class="safest no">Off</dd><dd class="safer part">On, without the parts that are attacked most</dd><dd class="standard">On</dd></div>
+        <div><dt>Web fonts and SVG images</dt><dd class="safest no">Off</dd><dd class="safer">On</dd><dd class="standard">On</dd></div>
+        <div><dt>Audio and video</dt><dd class="safest part">After a click</dd><dd class="safer part">After a click</dd><dd class="standard">On</dd></div>
+      </dl>
+      <p>The level is never stored. The next session starts at Safest again.</p>
+    </form>
+  </div>
+</section>
+
+<section class="wide features" id="features">
+  <h2>Features</h2>
+
+  <div class="group">
+    <h3>Ready to use</h3>
+    <ul>
+      <li><b>Firefox and i2pd in one download.</b> No tunnels, proxies or profiles to set up.</li>
+      <li><b>Nothing to install first.</b> Your own Firefox and its profiles stay as they are.</li>
+      <li><b>A start page for I2P.</b> A search field and links to well-known sites.</li>
+      <li><b>The router’s console is one click away.</b> The second tab shows how far the connection is.</li>
+      <li><b>Three systems, two kinds of chips.</b> Windows, macOS and Linux, on AMD64 and ARM64.</li>
+    </ul>
+  </div>
+
+  <div class="group">
+    <h3>Its own hidden router</h3>
+    <ul>
+      <li><b>Hidden.</b> It is not in the public list of routers and carries no traffic for others.</li>
+      <li><b>No open ports.</b> It picks random ports and opens none on your home router.</li>
+      <li><b>A new I2P address in every session.</b></li>
+      <li><b>Keep it if you want.</b> A stored router connects faster. Sites still see a new address each time.</li>
+      <li><b>In a container, if you have Podman.</b> There it can’t see your files. Without Podman it runs as a normal program.</li>
+    </ul>
+  </div>
+
+  <div class="group">
+    <h3>Protection against fingerprinting</h3>
+    <ul>
+      <li><b>The same fonts for everybody.</b> They come with the browser. On a Mac, sites get the fonts that every Mac has.</li>
+      <li><b>Rounded window sizes</b> that many others have too.</li>
+      <li><b>English, and the time of Iceland,</b> wherever you are.</li>
+      <li><b>One name for all browsers.</b> I2P sites get the same one from everybody, HTTPS sites see Firefox on Windows.</li>
+      <li><b>Separate data for each site,</b> so that one can’t read what another has left.</li>
+    </ul>
+  </div>
+
+  <div class="group">
+    <h3>Nothing gets past I2P</h3>
+    <ul>
+      <li><b>Every request goes through the router.</b> If it can’t, it goes nowhere.</li>
+      <li><b>No name lookups and no WebRTC,</b> which could give away your address.</li>
+      <li><b>No telemetry,</b> and nothing that Firefox likes to load in the background.</li>
+      <li><b>Your computer is off limits.</b> Sites can’t reach the router’s console or your local network.</li>
+    </ul>
+  </div>
+
+  <div class="group">
+    <h3>No traces of a session</h3>
+    <ul>
+      <li><b>Every session is a temporary folder.</b> It is deleted when you close the browser.</li>
+      <li><b>New Identity.</b> The flame deletes everything and starts again with a fresh router.</li>
+      <li><b>Only your downloads stay,</b> in a folder next to the browser, and the router if you chose to keep it.</li>
+    </ul>
+  </div>
+
+  <div class="group">
+    <h3>Secure by default</h3>
+    <ul>
+      <li><b>JavaScript is off at every start,</b> with three levels to choose from.</li>
+      <li><b>NoScript is included,</b> as in Tor Browser.</li>
+      <li><b>No extra certificates.</b> Only the authorities that Firefox itself trusts.</li>
+      <li><b>No special permissions.</b> No site starts with any, and nothing plays by itself.</li>
+    </ul>
+  </div>
+
+  <div class="group">
+    <h3>Current versions</h3>
+    <ul>
+      <li><b>Checked every day.</b> A job looks for new versions of Firefox, i2pd and the add-ons.</li>
+      <li><b>Tested, then released.</b> It builds the browser, starts it and checks the settings, the fonts, the hidden router, and that nothing is left after closing.</li>
+      <li><b>Plain Firefox ESR.</b> No patches of our own, so security updates don’t have to wait for them.</li>
+    </ul>
+  </div>
+
+  <div class="group">
+    <h3>Open source</h3>
+    <ul>
+      <li><b>BSD license.</b> Free to use, to read and to change.</li>
+      <li><b>Built in public.</b> GitHub puts every download together from the public scripts.</li>
+      <li><b>No finished programs in the source code.</b> Each part has an address and a checksum.</li>
+      <li><b>Checksums for all downloads,</b> so you can check that yours is the right one.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="download" id="download">
+  <div class="wide">
+    <h2>Download</h2>
+    <div class="system">
+      <h3><img src="systems/windows.svg" width="56" height="56" alt=""> Windows</h3>
+      <p class="files">
+        <a class="button" href="{{ files }}windows-amd64.zip">AMD64 (Most Computers)</a>
+        <a class="button plain" href="{{ files }}windows-arm64.zip">ARM64 (ARM Computers)</a>
+      </p>
+      <p>Windows 10 or newer. Unpack the zip file and start <code>StartI2PBrowser.bat</code> in the new folder.</p>
+    </div>
+    <div class="system">
+      <h3><img src="systems/macos.svg" width="56" height="56" alt=""> macOS</h3>
+      <p class="files">
+        <a class="button" href="{{ files }}macos-arm64.dmg">ARM64 (Apple Chip M series)</a>
+        <a class="button plain" href="{{ files }}macos-amd64.dmg">AMD64 (Intel Chip)</a>
+      </p>
+      <p>macOS 12 or newer. Open the file and drag <em>I2P Browser</em> to your applications.</p>
+    </div>
+    <div class="system">
+      <h3><img src="systems/linux.svg" width="56" height="56" alt=""> Linux</h3>
+      <table>
+        <tr><th scope="row">AppImage</th><td><a class="button" href="{{ files }}linux-amd64.AppImage" aria-label="AppImage for AMD64">AMD64</a></td><td><a class="button plain" href="{{ files }}linux-arm64.AppImage" aria-label="AppImage for ARM64">ARM64</a></td></tr>
+        <tr><th scope="row">Flatpak</th><td><a class="button plain" href="{{ files }}linux-amd64.flatpak" aria-label="Flatpak for AMD64">AMD64</a></td><td><a class="button plain" href="{{ files }}linux-arm64.flatpak" aria-label="Flatpak for ARM64">ARM64</a></td></tr>
+        <tr><th scope="row">tar</th><td><a class="button plain" href="{{ files }}linux-amd64.tar.xz" aria-label="tar for AMD64">AMD64</a></td><td><a class="button plain" href="{{ files }}linux-arm64.tar.xz" aria-label="tar for ARM64">ARM64</a></td></tr>
+      </table>
+      <p>The AppImage is a single file for every distribution. Allow it to be executed, then start it.</p>
+    </div>
+    <p class="help">Windows and macOS warn about programs without a paid certificate, and this one has none. <a href="documentation.html#the-first-start">What to do at the first start</a>, <a href="documentation.html#which-file-is-mine">which file is yours</a>, and the <a href="https://github.com/i2p-browser/browser/releases/latest/download/SHA512SUMS">checksums</a>.</p>
+  </div>
+</section>
+
+<section class="wide honest">
+  <h2>Known limits</h2>
+  <div>
+    <p>It is made for I2P and nothing else. For the normal web, use Tor Browser or LibreWolf.</p>
+    <p>Your internet provider can see that you use I2P, but not what for.</p>
+    <p>A site can find out if you use Windows, macOS or Linux, and with JavaScript a good deal more.</p>
+    <p>Nobody has audited it. It is a set of careful settings, not a guarantee. <a href="documentation.html#what-it-cannot-do">Read all its limits</a> before you rely on it.</p>
+  </div>
+</section>
+
+<section class="open">
+  <div class="wide">
+    {% include github.svg %}
+    <div>
+      <h2>Open to review</h2>
+      <p>A few scripts, one file with all the settings and the reason for each, and one small module that was added to Firefox. That is all this project adds to Firefox and i2pd, and you can build it yourself.</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/i2p-browser/browser">{% include github.svg %} Source code on GitHub</a>
+        <a class="button plain" href="documentation.html">Documentation</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="wide donate" id="donate">
+  <h2>Donate</h2>
+  <p>The browser is free. If you like it, you can support the work on it.</p>
+  <dl>
+    <dt><img src="coins/monero.svg" width="32" height="32" alt=""> Monero</dt>
+    <dd><code>48RPQ6NBL7p25dA5nTVBpoEV9wja1juQiG5NEPofJN8ucFSvqTqc44fEt3Xh15aKHSKhYn49XmSmtW4ZS17AaR1HBtDFZEw</code></dd>
+    <dt><img src="coins/bitcoin.svg" width="32" height="32" alt=""> Bitcoin</dt>
+    <dd><code>bc1q4y5h5pmandahz78r4s44kdka0qk4wwzaxv8ww9</code></dd>
+    <dt><img src="coins/ethereum.svg" width="32" height="32" alt=""> Ethereum</dt>
+    <dd><code>0xA96650d94A689e1169aaC002Aa809D4F30b1B9CF</code></dd>
+  </dl>
+  <p>Payments with Monero are private. Payments with Bitcoin and Ethereum are public, so a donation can be traced back to you.</p>
+</section>
+
+</main>

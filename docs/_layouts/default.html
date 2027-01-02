@@ -6,150 +6,43 @@
 <title>{{ page.title }}</title>
 <meta name="description" content="{{ page.description }}">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#05282d">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:image" content="https://i2p-browser.github.io/browser/preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<style>
-  /* No scripts and nothing from other servers, like the browser itself.
-     The colours come from the mask. */
-  :root {
-    --stage: #35103f;
-    --on-stage: #f6eafa;
-    --mask: #f2a94e;
-    --paper: #fff;
-    --ink: #2a1531;
-    --quiet: #6b5573;
-    --link: #7d1d92;
-    --line: #e3d6e8;
-    --tint: #f7f1f9;
-    --serif: "Palatino Linotype", Palatino, "URW Palladio L", P052, "Book Antiqua", "Noto Serif", serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --stage: #2b0c34;
-      --paper: #170b1b;
-      --ink: #ede2f1;
-      --quiet: #b7a3bf;
-      --link: #e0a6ef;
-      --line: #43294c;
-      --tint: #24122b;
-    }
-  }
-
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.65 system-ui, sans-serif; }
-  a { color: var(--link); text-underline-offset: .15em; }
-  :focus-visible { outline: 3px solid var(--mask); outline-offset: 3px; border-radius: 2px; }
-
-  /* The stage: a crowd where everybody wears the same mask */
-  .stage { background: var(--stage); color: var(--on-stage); overflow: hidden; }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; padding: 1rem clamp(1.25rem, 5vw, 4rem); }
-  .bar strong { font: 600 1.25rem/1.3 var(--serif); margin-right: auto; }
-  .bar a { color: inherit; }
-  .bar .download { background: var(--mask); color: #2a1531; font-weight: 600; text-decoration: none; padding: .4rem 1.1rem; border-radius: 4px; }
-  .bar .download:hover { background: #ffc970; }
-  @media (max-width: 40rem) { .bar a:not(.download) { order: 1; } }
-  .crowd {
-    --size: clamp(4.5rem, 11vw, 7.5rem);
-    height: calc(var(--size) * 1.8);
-    background:
-      url(mask.svg) 50% 100% / var(--size) repeat-x,
-      url(mask.svg) calc(50% + var(--size) / 2) 0 / var(--size) repeat-x;
-  }
-  .stage p { font: 1.3rem/1.4 var(--serif); margin: 0; padding: .75rem clamp(1.25rem, 5vw, 4rem) 1.5rem; text-align: center; }
-
-  .page { display: grid; grid-template-columns: minmax(0, 43rem); justify-content: center; gap: 0 4rem; padding: 0 clamp(1.25rem, 5vw, 4rem) 5rem; }
-  nav ul { list-style: none; margin: 0; padding: 0; }
-  .contents { border-bottom: 1px solid var(--line); padding: 1.25rem 0; }
-  .contents ul { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; }
-  .contents a { text-decoration: none; }
-  .contents a:hover { text-decoration: underline; }
-  @media (min-width: 70rem) {
-    .page { grid-template-columns: 13rem minmax(0, 43rem); }
-    .contents { border: 0; padding: 0; }
-    .contents ul { position: sticky; top: 2rem; display: block; margin-top: 4.3rem; line-height: 1.35; }
-    .contents li { margin-bottom: .7rem; }
-  }
-
-  h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.15; text-wrap: balance; }
-  h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); margin: 3.25rem 0 1.5rem; }
-  h2 { font-size: 1.8rem; margin: 4rem 0 1rem; scroll-margin-top: 1.5rem; }
-  p, li { hanging-punctuation: first; }
-  main ul, main ol { padding-left: 1.3rem; }
-  main li { margin: .6rem 0; }
-  main ul > li::marker { color: var(--link); }
-  code { font: .9em ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; background: var(--tint); padding: .1em .3em; border-radius: 3px; overflow-wrap: break-word; user-select: all; }
-  img { max-width: 100%; height: auto; }
-  main img { display: block; margin: 2rem 0; border: 1px solid var(--line); border-radius: 6px; }
-  main img.coin { display: inline; margin: 0; border: 0; vertical-align: -.3em; }
-
-  /* A session has an order, so its steps have big numbers */
-  main ol { list-style: none; padding: 0; counter-reset: step; }
-  main ol > li { counter-increment: step; position: relative; padding-left: 3.2rem; margin: 1.6rem 0; }
-  main ol > li::before { content: counter(step); position: absolute; left: 0; top: 0; font: 2.6rem/1 var(--serif); color: var(--link); }
-  main ol p { margin: 0; }
-
-  table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; }
-  th, td { text-align: left; vertical-align: top; padding: .7rem 1.5rem .7rem 0; border-bottom: 1px solid var(--line); }
-  td:last-child, th:last-child { padding-right: 0; }
-  thead th { color: var(--quiet); font-weight: 400; }
-  td:first-child { width: 36%; font-weight: 600; }
-
-  /* One row for every system. The link that most people need has the colour of the mask. */
-  .downloads th { width: 9.5rem; font: 600 1.4rem/1.2 var(--serif); padding-top: 1.4rem; }
-  .downloads td, .downloads td:first-child { width: auto; font-weight: 400; padding: 1.4rem 0; }
-  main .downloads img { width: 4rem; margin: 0 0 .6rem; border: 0; border-radius: 0; }
-  .downloads b { display: inline-block; width: 6.2rem; }
-  .downloads a { display: inline-block; border: 1px solid var(--link); border-radius: 4px; padding: .4rem 1.1rem; margin: 0 .35rem .6rem 0; font-weight: 600; text-decoration: none; }
-  .downloads a:hover { background: var(--tint); }
-  .downloads .most { background: var(--mask); border-color: var(--mask); color: #2a1531; }
-  .downloads .most:hover { background: #ffc970; }
-  .downloads p { margin: .3rem 0 0; color: var(--quiet); }
-
-  @media (max-width: 34rem) {
-    .downloads th { display: flex; align-items: center; gap: .8rem; width: auto; border: 0; padding: .7rem 0; }
-    .downloads td, .downloads td:first-child { padding: 0 0 .4rem; }
-    main .downloads img { width: 2.75rem; margin: 0; }
-    main table, main tbody, main tr, main td { display: block; width: auto; }
-    main thead { display: none; }
-    main tr { border-bottom: 1px solid var(--line); padding: .7rem 0; }
-    main td, main td:first-child { border: 0; padding: 0; width: auto; }
-  }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-</style>
+<link rel="preload" href="bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="{{ page.class }}">
 
-<header class="stage">
-  <nav class="bar" aria-label="Project">
-    <strong>I2P Browser</strong>
-    <a href="{{ site.github.repository_url }}">Source code</a>
-    <a href="{{ site.github.repository_url }}/issues">Report a problem</a>
-    <a class="download" href="#download">Download <span>1.6.2</span></a>
+<header class="bar">
+  <a class="name" href="./"><img src="logo.svg" width="40" height="40" alt=""> I2P Browser</a>
+  <nav>
+    <a href="./#features">Features</a>
+    <a href="documentation.html">Documentation</a>
+    <a href="./#donate">Donate</a>
+    <a class="source" href="https://github.com/i2p-browser/browser" aria-label="Source code on GitHub">{% include github.svg %} <span>Source code</span></a>
   </nav>
-  <div class="crowd" role="img" aria-label="A crowd in which everybody wears the same mask"></div>
-  <p>One of these is you.</p>
+  <a class="button" href="./#download">Download <span>1.6.2</span></a>
 </header>
 
-<div class="page">
-  <nav class="contents" aria-label="On this page">
-    <ul>
-      <li><a href="#download">Download</a></li>
-      <li><a href="#goals">Goals</a></li>
-      <li><a href="#how-it-works">How it works</a></li>
-      <li><a href="#javascript">JavaScript</a></li>
-      <li><a href="#a-router-that-stays">A router that stays</a></li>
-      <li><a href="#what-a-site-sees">What a site sees</a></li>
-      <li><a href="#where-the-settings-come-from">Where the settings come from</a></li>
-      <li><a href="#what-it-cannot-do">What it cannot do</a></li>
-      <li><a href="#new-versions">New versions</a></li>
-      <li><a href="#build-it-yourself">Build it yourself</a></li>
-      <li><a href="#donate">Donate</a></li>
-    </ul>
-  </nav>
-  <main>
 {{ content }}
-  </main>
-</div>
 
+<footer>
+  <div class="wide">
+    <p class="name"><img src="logo.svg" width="40" height="40" alt=""> I2P Browser</p>
+    <nav>
+      <a href="./#download">Download</a>
+      <a href="documentation.html">Documentation</a>
+      <a href="https://github.com/i2p-browser/browser/releases">All versions</a>
+      <a href="https://github.com/i2p-browser/browser/issues">Report a problem</a>
+      <a class="source" href="https://github.com/i2p-browser/browser">{% include github.svg %} Source code</a>
+    </nav>
+    <p>A fork of <a href="https://github.com/PurpleI2P/i2pdbrowser">i2pdbrowser</a> by the PurpleI2P project. It stands on the work of Mozilla, the Tor Project, Mullvad, LibreWolf and NoScript, but has no connection with them, and is not associated with i2pd or the I2P project. The scripts have a BSD license, Firefox has the MPL, NoScript the GPL and the fonts the Open Font License.</p>
+    <p>This page has no scripts, no cookies and loads nothing from other servers.</p>
+  </div>
+</footer>
 </body>
 </html>

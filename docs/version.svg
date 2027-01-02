@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="24" viewBox="0 0 128 24">
   <title>1.6.2</title>
-  <rect width="128" height="24" rx="4" fill="#35103f"/>
-  <path d="M64 0h60a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H64z" fill="#e9a55f"/>
+  <rect width="128" height="24" rx="4" fill="#05282d"/>
+  <path d="M64 0h60a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H64z" fill="#f6b24b"/>
   <g font-family="Verdana, 'DejaVu Sans', sans-serif" font-size="12" text-anchor="middle">
     <text x="32" y="16" fill="#fff">version</text>
-    <text x="96" y="16" fill="#2a1531" font-weight="bold">1.6.2</text>
+    <text x="96" y="16" fill="#05282d" font-weight="bold">1.6.2</text>
   </g>
 </svg>

@@ -3,7 +3,7 @@
   <!-- One mask, two faces: one from the front, one from the side.
        All other pictures of it are made from this file by scripts/draw-logo. -->
   <defs>
-    <linearGradient id="back" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#9a3cc0"/><stop offset="1" stop-color="#3a1146"/></linearGradient>
+    <linearGradient id="back" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#14868a"/><stop offset="1" stop-color="#05282d"/></linearGradient>
     <linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8ea"/><stop offset="1" stop-color="#fbe4c2"/></linearGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc970"/><stop offset="1" stop-color="#ea8c2d"/></linearGradient>
   </defs>
@@ -11,6 +11,6 @@
   <g id="mask">
     <path fill="url(#light)" d="M256 78 C172 78 108 94 92 128 C78 160 86 238 104 292 C126 358 186 420 256 446 L262 426 L262 110Z"/>
     <path fill="url(#gold)" d="M256 78 C340 78 404 94 420 128 C434 160 426 238 408 292 C386 358 326 420 256 446 C250 438 243 426 240 412 C237 399 245 392 245 380 C245 369 232 369 231 360 C230 353 238 350 238 344 C238 339 228 337 227 330 C226 323 236 320 238 313 C240 306 235 302 226 301 C212 299 204 294 210 283 C224 260 247 238 249 214 C250 202 240 196 239 184 C237 150 246 112 256 78Z"/>
-    <path fill="#2b0c34" d="M122 212 C160 188 212 199 233 239 C200 262 144 258 122 212ZM390 212 C352 188 300 199 279 239 C312 262 368 258 390 212Z"/>
+    <path fill="#05282d" d="M122 212 C160 188 212 199 233 239 C200 262 144 258 122 212ZM390 212 C352 188 300 199 279 239 C312 262 368 258 390 212Z"/>
   </g>
 </svg>

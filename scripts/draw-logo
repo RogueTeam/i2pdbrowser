@@ -35,7 +35,7 @@ convert "$temp/16.png" "$temp/24.png" "$temp/32.png" "$temp/48.png" "$temp/64.pn
 
 picture docs/logo.svg 256 flatpak/io.github.i2p_browser.browser.png
 
-# The crowd on the documentation page: only the mask, without the square
+# Only the mask, without the square
 sed -e '/<rect/d' -e '/id="back"/d' -e 's/viewBox="[^"]*"/viewBox="56 62 400 400"/' \
 	-e '/<!--/,/-->/d' -e '/<title>/d' docs/logo.svg > docs/mask.svg
 
@@ -43,3 +43,25 @@ sed -e '/<rect/d' -e '/id="back"/d' -e 's/viewBox="[^"]*"/viewBox="56 62 400 400
 mkdir -p out
 sed 's/ rx="[0-9]*"//' docs/logo.svg > "$temp/square.svg"
 picture "$temp/square.svg" 500 out/avatar.png
+
+# The crowd on the website: rows of people with the same mask, the last one is the nearest
+{
+	echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 900">'
+	sed -n '/<defs>/,/<\/defs>/p' docs/mask.svg
+	echo '  <defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#14767b"/><stop offset=".7" stop-color="#06343a"/></linearGradient><g id="person">'
+	echo '    <path fill="url(#body)" d="M256 20C120 20 52 110 54 230C56 330 70 400 30 440C-60 480 -110 560 -120 700L-120 1100H632V700C622 560 572 480 482 440C442 400 456 330 458 230C460 110 392 20 256 20Z"/>'
+	sed -n '/<g id="mask">/,/<\/g>/p' docs/mask.svg
+	echo '  </g></defs>'
+	awk 'BEGIN {
+		size = 62; top = 120
+		for (row = 0; row < 6; row++) {
+			step = size * 1.42; count = int(1200 / step) + 2; move = row % 2 ? step / 2 : 0
+			for (i = -count; i <= count; i++)
+				printf "  <use href=\"#person\" transform=\"translate(%.1f %.1f) scale(%.4f)\"/>\n",
+					1200 + move + i * step - size * .64, top, size / 400
+			if (row < 5) print "  <rect width=\"2400\" height=\"900\" fill=\"#05282d\" opacity=\".26\"/>"
+			top += size * .86; size *= 1.36
+		}
+	}'
+	echo '</svg>'
+} > docs/crowd.svg

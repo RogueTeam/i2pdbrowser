@@ -1,4 +1,4 @@
-// Puts the version into the start page, the documentation page and the badge of the README.
+// Puts the version into the start page, the website and the badge of the README.
 // There it stands alone between two tags, like <span>1.2.3</span>. Used by the tool that
 // raises the version, see package.json.
 

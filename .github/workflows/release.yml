@@ -261,7 +261,7 @@ jobs:
         gh release upload "$TAG" i2p-browser-* SHA512SUMS --clobber
         gh release edit "$TAG" --draft=false
 
-    - name: Show the new version on the documentation page
+    - name: Show the new version on the website
       env:
         GH_REPO: ${{ github.repository }}
         GH_TOKEN: ${{ github.token }}

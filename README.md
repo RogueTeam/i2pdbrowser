@@ -35,7 +35,7 @@ I2P hides where you are. But a site can also recognize you by your browser: by y
 * **Podman, if you have it.** Then i2pd runs in its official container and cannot see your files. Otherwise it runs as a normal program.
 * **It stays current.** New versions of Firefox and i2pd are tested and released automatically.
 
-The [documentation](docs/index.md) explains how all of this works, what a site sees of you, and what the browser cannot do.
+The [documentation](docs/documentation.md) explains how all of this works, what a site sees of you, and what the browser cannot do.
 
 ## Download
 
@@ -49,7 +49,7 @@ The [documentation](docs/index.md) explains how all of this works, what a site s
 * **macOS:** open the file and drag *I2P Browser* to your applications.
 * **Linux:** start the AppImage, install the Flatpak with `flatpak install`, or unpack the tar and open `start-i2p-browser.desktop`.
 
-Windows and macOS warn about it at the first start, because it has no paid certificate. The [documentation](docs/index.md#download) says what to do then.
+Windows and macOS warn about it at the first start, because it has no paid certificate. The [documentation](docs/documentation.md#the-first-start) says what to do then.
 
 The first page takes a minute or two, because i2pd has to find its way into the network.
 
