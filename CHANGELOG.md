@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.3](https://github.com/i2p-browser/browser/compare/v1.6.2...v1.6.3) (2027-01-02)
+
+### Bug Fixes
+
+* new website and colours, four sites less on the start page ([6eda39a](https://github.com/i2p-browser/browser/commit/6eda39a6729fd55bf82e44a0ebf4361e9fc5d74e))
+
 ## [1.6.2](https://github.com/i2p-browser/browser/compare/v1.6.1...v1.6.2) (2027-01-02)
 
 ### Bug Fixes
