@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.2](https://github.com/i2p-browser/browser/compare/v1.6.1...v1.6.2) (2027-01-02)
+
+### Bug Fixes
+
+* give add-on updates a release too ([5f9c8cb](https://github.com/i2p-browser/browser/commit/5f9c8cbae3d9ea5d4175b6b52d7c5a27e2ccf13c))
+
 ## [1.6.1](https://github.com/i2p-browser/browser/compare/v1.6.0...v1.6.1) (2026-12-29)
 
 ### Bug Fixes
